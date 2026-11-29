@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: One-click Mint score with a different Desktop README roster and ports round2-score-mint-roster 20261129T082437Z-aad95cb4e24a
+run-name: One-click Mint score with a different Desktop README roster and ports round2-score-mint-roster 20261129T083155Z-cd01f788945c
 on:
   push:
     branches: [automation]
@@ -18,7 +18,7 @@ jobs:
         include: [{"os":"mint","variant":"candidate","runner":"ubuntu-22.04","seconds":3600,"minutes":85,"fixture":"","artifact_key":"mint-candidate","mint_witness":true,"mint_reviewed":false,"mint_roster":true,"debian_roster":false,"debian_malformed":false,"debian_ftp":false,"debian_apt":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: 'a415ecc514b9baab29c7facb921739289378c801'
+      SOURCE_COMMIT: 'bf3e9a44f02326db6d646ec7dba005727ded640d'
       QUEUED_SOURCE_SHA256: 'e7239d38b3640372f2e3c1230c26c8b758e8bed37c644536703a9ca0b7681710'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
