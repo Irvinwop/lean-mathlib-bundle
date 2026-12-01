@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: One-click Mint score with a malformed Desktop README round2-score-mint-malformed 20261201T144330Z-69f7641500d4
+run-name: FreeBSD stock fixture (live) (ZFS) round2-score 20261201T144908Z-6729041be956
 on:
   push:
     branches: [automation]
@@ -15,11 +15,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{"os":"mint","variant":"candidate","runner":"ubuntu-22.04","seconds":3600,"minutes":85,"fixture":"","artifact_key":"mint-candidate","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":true,"debian_roster":false,"debian_malformed":false,"debian_ftp":false,"debian_apt":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
+        include: [{"os":"freebsd","variant":"candidate","fixture":"live","freebsd_rootfs":"zfs","freebsd_catalog":"live","runner":"ubuntu-24.04","seconds":420,"minutes":18,"artifact_key":"freebsd-candidate-live","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_ftp":false,"debian_apt":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"freebsd_malformed":false,"freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: 'f050395645d4675b8cfe3c1f732aba455a67cf2b'
-      QUEUED_SOURCE_SHA256: '02749aed84df57e61e397eb49875235938154003894e51e013d2ea63af6ac5da'
+      SOURCE_COMMIT: 'bd53d23a43f91b8cb9d2fae0a31394dfa4bbfc75'
+      QUEUED_SOURCE_SHA256: '60cab4a03168514505a9c9efc6b8a10cc640cff1b4b75ac1da3ffecc32e5c061'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
