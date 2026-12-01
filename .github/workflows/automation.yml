@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: One-click score with both README rosters round2-score-rosters 20261201T155638Z-bdabc3230ff5
+run-name: One-click Mint score with a malformed Desktop README round2-score-mint-malformed 20261201T164501Z-7063b6363abd
 on:
   push:
     branches: [automation]
@@ -15,11 +15,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{"os":"server2022","variant":"candidate","fixture":"original","runner":"windows-2022","seconds":2160,"minutes":55,"artifact_key":"server2022-candidate-original","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_ftp":false,"debian_apt":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false},{"os":"server2022","variant":"candidate","fixture":"alternate","runner":"windows-2022","seconds":2160,"minutes":55,"artifact_key":"server2022-candidate-alternate","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_ftp":false,"debian_apt":false,"server_roster":true,"server_iis_seed_only":false,"server_malformed":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
+        include: [{"os":"mint","variant":"candidate","runner":"ubuntu-22.04","seconds":3600,"minutes":85,"fixture":"","artifact_key":"mint-candidate","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":true,"debian_roster":false,"debian_malformed":false,"debian_ftp":false,"debian_apt":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: '6b794b230ecb1f8d445ce8a731298c40a14d9794'
-      QUEUED_SOURCE_SHA256: 'de05d3e0f296b1350ddddd02a7d290ec7d6d062e1061f2c0fc0df970ad188323'
+      SOURCE_COMMIT: '0121540d57cb06de23ea1923ed374132ab70b631'
+      QUEUED_SOURCE_SHA256: 'ed88bd0688dfa52ce4542eb4d488a7f87da546953723e83aaed4b64e4776b988'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
@@ -101,7 +101,7 @@ jobs:
             bash source/tools/round2/scoring/run-container.sh 2>&1 |
               tee fixture.log |
               awk '
-                /^Mint Apply [0-9][0-9]?[0-9]?[0-9]?s module (temporary_permissions|apt_config|account_file_permissions|accounts|password_defaults|pwquality|pwhistory|passwords|faillock|mint_samba|mint_shell_startup|files|ssh|mint_persistence|display_manager|mint_base_audit|audit|firewall|mint_unclaimed_setid|certificate_distrust|mint_prohibited_packages|package_integrity|openscap_remediation|mint_process_accounting|mint_system_activity|packages|linux_malware_scan)$/ ||
+                /^Mint Apply [0-9][0-9]?[0-9]?[0-9]?s module (temporary_permissions|apt_config|account_file_permissions|accounts|password_defaults|pwquality|pwhistory|passwords|faillock|mint_samba|mint_shell_startup|files|ssh|mint_persistence|display_manager|mint_base_audit|audit|firewall|sysctl|mint_unclaimed_setid|certificate_distrust|mint_prohibited_packages|package_integrity|openscap_remediation|mint_process_accounting|mint_system_activity|packages|linux_malware_scan)$/ ||
                 /^Mint Apply [0-9][0-9]?[0-9]?[0-9]?s inventory (archive comparison|installer comparison after (archive deadline|unavailable or deferred archives)|unexpected files|installer directory admission|archive permissions|installer file repair|archive content repair)$/ ||
                 /^Mint Apply [0-9][0-9]?[0-9]?[0-9]?s awaiting first admitted stage$/ ||
                 /^Mint Apply exited [0-9][0-9]?[0-9]? after [0-9][0-9]?[0-9]?[0-9]?s$/ { print; fflush() }
@@ -242,5 +242,34 @@ jobs:
         with:
           name: encrypted-mint-updates-${{ github.run_attempt }}
           path: ${{ runner.temp }}/mint-updates.cms
+          if-no-files-found: error
+          retention-days: 3
+      - name: Seal Mint malformed source-routing readback
+        if: always() && !cancelled() && matrix.os == 'mint' && matrix.mint_malformed == true && matrix.variant == 'candidate'
+        id: mint_source_route
+        env:
+          REPORT_CERT_BASE64: 'LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVFekNDQW51Z0F3SUJBZ0lVZE9TMmhZYjRuNkIwTCt3RTZJU25CcENaYVFNd0RRWUpLb1pJaHZjTkFRRUwKQlFBd0dURVhNQlVHQTFVRUF3d09abWw0ZEhWeVpTMXlaWEJ2Y25Rd0hoY05Nall4TURJek1Ea3hNakl3V2hjTgpNell4TURJd01Ea3hNakl3V2pBWk1SY3dGUVlEVlFRRERBNW1hWGgwZFhKbExYSmxjRzl5ZERDQ0FhSXdEUVlKCktvWklodmNOQVFFQkJRQURnZ0dQQURDQ0FZb0NnZ0dCQU12c2YwY2g3QThZMXFWN013Y1lBeHdYbU9YMXVXQ1kKWkltY1BqUUd6dExpS202TVdaSDJmM3lxVTVXNmsvUUZ6SWdBVUlSZWVRMzEwR0xvL0VYQW5MNEFDUmpiK0lEZAozTDhodVpNZHNibTBzUmVwcTVFdVN6SHh1MmhlTU9MUjVpNHNLRktUM3IzWFA5eEI2blJEcTk5ZVBtZlIwMGxvCndmeXF4UnMrWjRJbXVlWVk5YTRMY0hYRm1WT0lMV2trdzk0YkI2SGpLcTVhczBHb21wb2krRVo0TlRlQTlXcFcKcTVmTlZzWmdhK2RCSE51UytLTC91aE9ob3o5a2tDeEZxd0phZnhZd3lBQU5TWThtcnFOUGlyR1I2a0tCRXhMNApaaFBXRFg4VWthWkp5NkpYSVNKZHNzTXVSaDR0OWtwVDd1cW5GbFd5bTRkcGZGQzNaV1RHU29QMGhmRHhVdkdLCjBTVUx1UW1zbHVhdmQxODYwa3lyQTJXT0NuUDZuMjg0dnM0OGUzOTZ6OXpsRkt4NXdyN1dVemxiWVZNODlYdmkKVkh6TDFjcmhHYzk1NFdDbnFNTFczUk8xa2psdE1aMGpYSVhOMS9XMytta3EvbWkwT3hQKzZoN3RpcFcyYzNGbApJUld1RnlVbS9uRWtsTmFhdXlHVGV5N01OcjlsYk8rTHJRSURBUUFCbzFNd1VUQWRCZ05WSFE0RUZnUVU1a3J6CmMrM1NMNmE0VkdBSDRFaUxRK1ZsVGVRd0h3WURWUjBqQkJnd0ZvQVU1a3J6YyszU0w2YTRWR0FINEVpTFErVmwKVGVRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBTkJna3Foa2lHOXcwQkFRc0ZBQU9DQVlFQVl6NFdjcE12Sm1OUwpucHpxL2wwb1VZb1hEREh2TGdJOVczdVI5UVQ5R3hHclE0Z2kxNTFSbnZXeWJNT3o1Y3J5RGZOWXlrOUJTY0tRCkNRNG9wUkNKS29JSUVkSEVhMUJZTlBtbWZLQjNjYUp0ckYrYmdiUks2aFhPTWVONGJ4bzRaYmxCNXR4V1l0WSsKQXNlK3NhNHA1WEtXUE1GTkN5UlJhTGZqVjdKYlM1RE5ma0xTOUZJZjdqVzZaWlcwQnYzTWh2OE11ZGpEYU0rSwoxMjFxTzhNRGQvQXBlcVk3SWJEb25jR214SmpYUUlDcUtoczJVUnRqbE1iUVJMRnZObU0wYWN4R2NkMm9lS3BmCjRTdjR6Slh2V2srdFpXR1d3eGVWRTNDZnJjVHlZMG4zVWs5WWtwbUdqdUpJeU1USExuRlQxQzNmWElBVUJ5RzUKOS9vN3dFaDd5V0pzeGtYa0pRbTNUMU80S1phTm9TbDVzSWNrV0FmWEgrdEdMM2xrSUJnSUdyRUZUQ2t0VXk5bQpwNm10Umxyck9aSXBBY2c3Y0VreWNKWkRTOXZINlJYdHVRSlhLLzZSSUZXMWRkKzRWeEdWM1F4ejJhWkRUTG9IClFjaTFDVmNuU3hvdzJ4TkpGVng0ZlNnZThLbjAzcGJLZzVUMldjWk15WUNva1pNalQyMHUKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo='
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ -n ${CYPAT_SCORE_ROOT:-} ]] || exit 0
+          cd "$CYPAT_SCORE_ROOT"
+          exec >mint-source-route-sealing.log 2>&1
+          if ! python3 -I -B source/tools/round2/scoring/result.py mint-source-route-receipt "$PWD" \
+              >mint-source-route-receipt.json; then exit 0; fi
+          printf '%s' "$REPORT_CERT_BASE64" | base64 -d >mint-source-route-report.crt
+          jq -n --arg source "$QUEUED_SOURCE_SHA256" --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" \
+            --slurpfile diagnostics mint-source-route-receipt.json \
+            '{source_sha256:$source,action_id:$run,run_attempt:$attempt,diagnostics:$diagnostics[0]}' >mint-source-route-report.json
+          openssl cms -encrypt -binary -aes-256-gcm -outform DER -in mint-source-route-report.json \
+            -out "$RUNNER_TEMP/mint-source-route.cms" mint-source-route-report.crt
+          printf 'sealed=yes\n' >>"$GITHUB_OUTPUT"
+      - name: Upload encrypted Mint malformed source-routing readback
+        if: always() && !cancelled() && steps.mint_source_route.outputs.sealed == 'yes'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: encrypted-mint-source-route-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mint-source-route.cms
           if-no-files-found: error
           retention-days: 3
