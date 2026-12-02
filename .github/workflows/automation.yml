@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: FreeBSD stock fixture (named-accounts) round2-score 20261202T075433Z-1ebe3aec1ef5
+run-name: FreeBSD stock fixture (named-accounts) round2-score 20261202T082952Z-802fc36d8e98
 on:
   push:
     branches: [automation]
@@ -18,8 +18,8 @@ jobs:
         include: [{"os":"freebsd","variant":"candidate","fixture":"named-accounts","runner":"ubuntu-24.04","seconds":420,"minutes":18,"artifact_key":"freebsd-candidate-named-accounts","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_ftp":false,"debian_apt":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: '36cd33a0b3ba1b289e7c4a241a0e71e604db533b'
-      QUEUED_SOURCE_SHA256: '003113a443eb61203623c76ee2251ee755df3bd7d5aa373029528bbe9ebe471f'
+      SOURCE_COMMIT: '8d820cc786e221ac94ad8ee4345e04e60ec60a53'
+      QUEUED_SOURCE_SHA256: '075a4fb83051ee332fc746da7c2cd41cb1216aae649bfc68ececb59eb65c1fba'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
