@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: Mint Nginx optional and required workload witness round2-score-mint-nginx 20261202T094913Z-3d86d4bc6959
+run-name: One-click Server score with the original roster round2-score-server-original 20261202T095730Z-10b2c7d704ce
 on:
   push:
     branches: [automation]
@@ -15,11 +15,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{"os":"mint","variant":"candidate","fixture":"nginx-optional","runner":"ubuntu-22.04","seconds":240,"minutes":22,"artifact_key":"mint-candidate-nginx-optional","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false},{"os":"mint","variant":"candidate","fixture":"nginx-required","runner":"ubuntu-22.04","seconds":240,"minutes":22,"artifact_key":"mint-candidate-nginx-required","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
+        include: [{"os":"server2022","variant":"candidate","fixture":"original","runner":"windows-2022","seconds":2160,"minutes":55,"artifact_key":"server2022-candidate-original","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: '512683edeab83c91cb3db484ca93f246bad413c5'
-      QUEUED_SOURCE_SHA256: '009023f68040dd790fc8caeec8c3e9bb40e7f186ec8bc3abc8faca20af6ead0d'
+      SOURCE_COMMIT: 'a8c1f37f06a816ceb7c51a391e7dc568b7a02772'
+      QUEUED_SOURCE_SHA256: 'e91fa7e69ed90de5d5afd4b6a9ad29ee299b10ab36f3d0dcada7fffe2bd4bb1d'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
