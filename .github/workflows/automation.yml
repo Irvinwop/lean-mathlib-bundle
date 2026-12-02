@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: Mint paired Wireshark removal and required package retention witness round2-score-mint-wireshark 20261202T220512Z-43916ed97b98
+run-name: Mint paired Wireshark removal and required package retention witness round2-score-mint-wireshark 20261202T220919Z-5d7d0b2531a8
 on:
   push:
     branches: [automation]
@@ -18,8 +18,8 @@ jobs:
         include: [{"os":"mint","variant":"candidate","fixture":"wireshark-paired","runner":"ubuntu-22.04","seconds":1320,"minutes":35,"artifact_key":"mint-candidate-wireshark-paired","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: 'a20c16e8470e1ff6bdf40adac88ada64db24e0b8'
-      QUEUED_SOURCE_SHA256: '8b810c15bbbbba9876b7335565cc510830c5cb8b1014f2dc3819dcd76fdbf9b3'
+      SOURCE_COMMIT: '632eff2e0dba4b37e3b53770cc4b4caa74bd0ce3'
+      QUEUED_SOURCE_SHA256: '4d1a2ec981727d2c8fe779ab97310cacf5a95bfb4f37dd481544c8546fc95974'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
