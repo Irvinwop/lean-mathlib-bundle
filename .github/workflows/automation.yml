@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: One-click Server score with the original roster round2-score-server-original 20261202T231619Z-3d3090e27272
+run-name: One-click Server score with the original roster round2-score-server-original 20261202T232329Z-561ac10a616d
 on:
   push:
     branches: [automation]
@@ -18,8 +18,8 @@ jobs:
         include: [{"os":"server2022","variant":"candidate","fixture":"original","runner":"windows-2022","seconds":2160,"minutes":55,"artifact_key":"server2022-candidate-original","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: '63c5029dded43aed22963aeb83e03266b880ffab'
-      QUEUED_SOURCE_SHA256: '1b2ece53ee0aabde458f3e58061be9168ac2d2db404eaf85fa2a92600fc57b21'
+      SOURCE_COMMIT: '5a7202bd1d1b4d754e704dd8bc1eec341b79e9ee'
+      QUEUED_SOURCE_SHA256: '314e103ec9898bd67a2c7e965ec86beb0f1f038a2b011644b354b9346a7ae2a1'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
