@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: One-click Debian score with a malformed Desktop README round2-score-debian-malformed 20261202T052728Z-ba03d4ecad9f
+run-name: One-click Server score with an alternate README and IIS port round2-score-server-roster 20261202T052746Z-0fde77f483b9
 on:
   push:
     branches: [automation]
@@ -15,11 +15,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{"os":"debian12","variant":"candidate","runner":"ubuntu-24.04","seconds":2400,"minutes":55,"fixture":"","artifact_key":"debian12-candidate","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":true,"debian_malformed":true,"debian_ftp":false,"debian_apt":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
+        include: [{"os":"server2022","variant":"candidate","server_readme_groups":true,"runner":"windows-2022","seconds":2160,"minutes":55,"fixture":"","artifact_key":"server2022-candidate","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_ftp":false,"debian_apt":false,"server_roster":true,"server_iis_seed_only":false,"server_malformed":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: 'e6846c7d152d5938f4a5b24cf92e6e6c8a6b24f4'
-      QUEUED_SOURCE_SHA256: '3eb75ee712037dcd0349fd6422deccb720a90b345040d44e2a6bbafd25380f76'
+      SOURCE_COMMIT: '33aab5c466afac92c51597e6f8487a83f9593eb8'
+      QUEUED_SOURCE_SHA256: '944604d286832eb9d33f4891394beaf390290686b5009fa017da3f674b8ae471'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
