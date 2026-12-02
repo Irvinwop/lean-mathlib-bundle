@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: Debian signed required Deluge retention witness round2-score-debian-deluge-required 20261202T200157Z-51a69269ad3f
+run-name: Debian signed required Deluge retention witness round2-score-debian-deluge-required 20261202T201434Z-99f7bb98b5f3
 on:
   push:
     branches: [automation]
@@ -18,8 +18,8 @@ jobs:
         include: [{"os":"debian12","variant":"candidate","fixture":"debian-deluge-required","runner":"ubuntu-24.04","seconds":690,"minutes":16,"artifact_key":"debian12-candidate-debian-deluge-required","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: '6a98f04d2548120e79c8019e276e86b7ec40691f'
-      QUEUED_SOURCE_SHA256: '081f05700efb5d6cfea9f2ddbfbadb58b3a5098ce57566ab30e6da892c19629a'
+      SOURCE_COMMIT: '1ef92760485d3fa1b0d098479ddc6b1c032c398e'
+      QUEUED_SOURCE_SHA256: '303825d7fec635acc95c54cc382a01f1a79d284a9bdc9dc69f1461db485d675c'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
