@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: Mint Nginx optional and required workload witness round2-score-mint-nginx 20261202T115730Z-88ac5744bf21
+run-name: Debian signed LibreOffice maintenance and Writer witness round2-score-debian-apt-libreoffice 20261202T120351Z-c053e57b2f7a
 on:
   push:
     branches: [automation]
@@ -9,17 +9,17 @@ permissions:
   actions: read
 jobs:
   score_harness:
-    name: ${{ matrix.debian_apt && 'Verify Debian authenticated package maintenance' || matrix.server_iis_seed_only && 'Verify Server alternate IIS fixture' || format('Score {0} {1}{2}', matrix.os, matrix.variant, matrix.fixture && format(' ({0})', matrix.fixture) || '') }}
+    name: ${{ matrix.debian_apt == 'libreoffice' && 'Verify Debian signed LibreOffice maintenance and Writer' || matrix.debian_apt && 'Verify Debian authenticated package maintenance' || matrix.server_iis_seed_only && 'Verify Server alternate IIS fixture' || format('Score {0} {1}{2}', matrix.os, matrix.variant, matrix.fixture && format(' ({0})', matrix.fixture) || '') }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: ${{ matrix.minutes }}
     strategy:
       fail-fast: false
       matrix:
-        include: [{"os":"mint","variant":"candidate","fixture":"nginx-optional","runner":"ubuntu-22.04","seconds":240,"minutes":22,"artifact_key":"mint-candidate-nginx-optional","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false},{"os":"mint","variant":"candidate","fixture":"nginx-required","runner":"ubuntu-22.04","seconds":240,"minutes":22,"artifact_key":"mint-candidate-nginx-required","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
+        include: [{"os":"debian12","variant":"candidate","runner":"ubuntu-24.04","seconds":3000,"minutes":65,"fixture":"","artifact_key":"debian12-candidate","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_ftp":false,"debian_apt":"libreoffice","debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: '4587930e4bad0925974f3d1cd4f338fb4096dc96'
-      QUEUED_SOURCE_SHA256: 'd85bc573db938e6c4330230e2fd85e603372838b92a69fe466c2bb8526252eb5'
+      SOURCE_COMMIT: '9d98a8cd1af77e20f8001569133589a0d08ae17f'
+      QUEUED_SOURCE_SHA256: 'f30dbd7d269e8e2a868d9ca8271b588240109deb595a600a8cfab5cde706d697'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
@@ -27,7 +27,7 @@ jobs:
       CYPAT_SCORE_DEBIAN_MALFORMED: ${{ matrix.debian_malformed && '1' || '0' }}
       CYPAT_SCORE_DEBIAN_FTP: ${{ matrix.debian_ftp && '1' || '0' }}
       CYPAT_SCORE_DEBIAN_PROFTPD: ${{ matrix.debian_proftpd == 'runtime' && 'runtime' || (matrix.debian_proftpd && '1' || '0') }}
-      CYPAT_SCORE_DEBIAN_APT: ${{ matrix.debian_apt && '1' || '0' }}
+      CYPAT_SCORE_DEBIAN_APT: ${{ matrix.debian_apt == 'libreoffice' && 'libreoffice' || matrix.debian_apt && '1' || '0' }}
       CYPAT_SCORE_SERVER_ROSTER: ${{ matrix.server_roster && '1' || '0' }}
       CYPAT_SCORE_SERVER_MALFORMED: ${{ matrix.server_malformed && '1' || '0' }}
       CYPAT_SCORE_SERVER_README_GROUPS: ${{ matrix.server_readme_groups && '1' || '0' }}
@@ -174,7 +174,10 @@ jobs:
               1) options+=(--debian-proftpd) ;;
               runtime) options+=(--debian-proftpd-runtime) ;;
             esac
-            if [[ ${CYPAT_SCORE_DEBIAN_APT:-0} == 1 ]]; then options+=(--debian-apt); fi
+            case ${CYPAT_SCORE_DEBIAN_APT:-0} in
+              1) options+=(--debian-apt) ;;
+              libreoffice) options+=(--debian-apt-libreoffice) ;;
+            esac
             if [[ -n $CYPAT_SCORE_FIXTURE ]]; then options+=(--fixture "$CYPAT_SCORE_FIXTURE"); fi
             if [[ -n $CYPAT_SCORE_FREEBSD_ROOTFS ]]; then options+=(--freebsd-rootfs "$CYPAT_SCORE_FREEBSD_ROOTFS"); fi
             if [[ $CYPAT_SCORE_OS == freebsd ]]; then options+=(--freebsd-stock-outcome "${FREEBSD_STOCK_OUTCOME:-}"); fi
