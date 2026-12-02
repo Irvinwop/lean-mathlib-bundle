@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: Extended one-click Debian score round2-score-debian-full 20261202T175912Z-d5dee96a40d9
+run-name: Debian paired Postfix mail containment and retention witness round2-score-debian-postfix 20261202T182623Z-67a796f851d0
 on:
   push:
     branches: [automation]
@@ -15,11 +15,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{"os":"debian12","variant":"candidate","runner":"ubuntu-24.04","seconds":2400,"minutes":55,"fixture":"","artifact_key":"debian12-candidate","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
+        include: [{"os":"debian12","variant":"candidate","fixture":"postfix-paired","runner":"ubuntu-24.04","seconds":960,"minutes":27,"artifact_key":"debian12-candidate-postfix-paired","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: '4a85e86f485193c2394081656c967ebafd9c2ae2'
-      QUEUED_SOURCE_SHA256: 'e5a3c0d0f7a193c609805328bd2fd3ab1a348c06de70416ffd951113dd53a1b4'
+      SOURCE_COMMIT: 'a9ed9dcd8688b8122566834c4668e6c092793c87'
+      QUEUED_SOURCE_SHA256: 'abe9944e9ebaf2f35f5e092b346877ab4e3932e0e7f2c3fe2cbdab5dabce44d0'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
