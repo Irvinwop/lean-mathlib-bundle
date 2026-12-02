@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: Debian paired Postfix mail containment and retention witness round2-score-debian-postfix 20261202T183524Z-1eae93cc81fb
+run-name: Debian paired Postfix mail containment and retention witness round2-score-debian-postfix 20261202T184424Z-c5c9016f019d
 on:
   push:
     branches: [automation]
@@ -18,8 +18,8 @@ jobs:
         include: [{"os":"debian12","variant":"candidate","fixture":"postfix-paired","runner":"ubuntu-24.04","seconds":960,"minutes":27,"artifact_key":"debian12-candidate-postfix-paired","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: 'dd02fafe9f3227b60cb82d6bfd39696b3b16b0d3'
-      QUEUED_SOURCE_SHA256: 'ea4026477b2930668b167311d5a040fa7bd2186f3480ed1fb4113a6eb92aa688'
+      SOURCE_COMMIT: 'a4b4f25496ca67671ca0c8dd02b47399b1209171'
+      QUEUED_SOURCE_SHA256: '8e555e947dd895aac956fbe64848e2b53d85f9df0480d877a46bd30b0cbca01b'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
