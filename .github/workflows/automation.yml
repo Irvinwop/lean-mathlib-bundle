@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: Debian one-click ProFTPD Apply and selected Undo witness round2-score-debian-proftpd-runtime 20261202T103604Z-0da2942e1087
+run-name: Debian one-click ProFTPD Apply and selected Undo witness round2-score-debian-proftpd-runtime 20261202T105345Z-49106fb0a2b1
 on:
   push:
     branches: [automation]
@@ -18,8 +18,8 @@ jobs:
         include: [{"os":"debian12","variant":"candidate","runner":"ubuntu-24.04","seconds":2700,"minutes":65,"fixture":"","artifact_key":"debian12-candidate","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_ftp":false,"debian_apt":false,"debian_proftpd":"runtime","server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: 'c530429539877d35625c77ecc037c34cd8de2895'
-      QUEUED_SOURCE_SHA256: 'a22c948bf697a3d96cb0da76ac56e99eaee2c73081c02681e0aeed528cab9399'
+      SOURCE_COMMIT: '1df901ed04b1310c8fa4203d588ccc49935b006a'
+      QUEUED_SOURCE_SHA256: 'd624fd9efaa2e20b7310c031b7bfa6a6946e2ba654a69162e804781e67bdb72e'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
