@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: Mint Nginx optional and required workload witness round2-score-mint-nginx 20261202T094044Z-1cf442cc648e
+run-name: Mint Nginx optional and required workload witness round2-score-mint-nginx 20261202T094913Z-3d86d4bc6959
 on:
   push:
     branches: [automation]
@@ -18,8 +18,8 @@ jobs:
         include: [{"os":"mint","variant":"candidate","fixture":"nginx-optional","runner":"ubuntu-22.04","seconds":240,"minutes":22,"artifact_key":"mint-candidate-nginx-optional","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false},{"os":"mint","variant":"candidate","fixture":"nginx-required","runner":"ubuntu-22.04","seconds":240,"minutes":22,"artifact_key":"mint-candidate-nginx-required","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: 'c42d910d4b45c1b42c7e9ede27d8c182dd78eb4a'
-      QUEUED_SOURCE_SHA256: '3945944a76b4dd72f64980deec746325e44f30e651fe7e38ab8cc20299885f5a'
+      SOURCE_COMMIT: '512683edeab83c91cb3db484ca93f246bad413c5'
+      QUEUED_SOURCE_SHA256: '009023f68040dd790fc8caeec8c3e9bb40e7f186ec8bc3abc8faca20af6ead0d'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
