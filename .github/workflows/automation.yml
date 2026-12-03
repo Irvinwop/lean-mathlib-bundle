@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: One-click Debian score with a malformed Desktop README round2-score-debian-malformed 20261203T041450Z-9870b972678f
+run-name: One-click Debian score with a malformed Desktop README round2-score-debian-malformed 20261203T043832Z-8631d04cad0c
 on:
   push:
     branches: [automation]
@@ -18,8 +18,8 @@ jobs:
         include: [{"os":"debian12","variant":"candidate","debian_declared_tcp":"netbios","runner":"ubuntu-24.04","seconds":2400,"minutes":58,"fixture":"","artifact_key":"debian12-candidate","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":true,"debian_malformed":true,"debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: 'f1d0ea195adf784a67b38cc6aeb5a7edeca629e1'
-      QUEUED_SOURCE_SHA256: 'df6e04c106f4c18bff2bc542678f2440e2adb6ec7584607cdfae798ed2eb42e9'
+      SOURCE_COMMIT: '3d8a9d466b42dfb8886986febf60453f7e9fa7f3'
+      QUEUED_SOURCE_SHA256: 'b1cc61bfaf26c8393ff2eb92f81a9dfc72146c228c94424b60f047cd87f9445f'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
@@ -121,7 +121,8 @@ jobs:
             grep -E \
               -e '^debian fixture phase (before|apply|after|netbios-witness-(before|after)|netbios-score-check|netbios-receipt)$' \
               -e '^NetBIOS firewall witness failed: (initial firewall inactive|final firewall active|unchanged stock nmbd identity|kernel firewall readback)$' \
-              -e '^NetBIOS firewall witness failed: (required HTTP|signed SMB peer|external HTTPS|firewall readback|stock nmbd identity) \((before|after)\)$' \
+              -e '^NetBIOS firewall witness failed: (required HTTP|signed SMB peer|external HTTPS|firewall readback|TCP listener families|stock nmbd identity) \((before|after)\)$' \
+              -e '^(unsupported observed TCP family or port|duplicate observed TCP family and port|missing required IPv4 workload TCP listeners|required TCP listener families changed)$' \
               -e '^IPv[46] (clean inactive starting filter|active INPUT and OUTPUT defaults|(INPUT|OUTPUT) hook order changed)$' \
               -e '^IPv[46] (persisted (before|after) rules changed|unexpected persisted input rule addition, loss or reordering|other persisted user rules changed)$' \
               -e '^IPv[46] (kernel ufw6?-(before|after|user)-(input|output) differs from source|missing configured (input|output) TCP canary)$' \
