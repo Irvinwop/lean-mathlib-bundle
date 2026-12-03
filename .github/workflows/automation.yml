@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: Debian signed kernel package maintenance through Apply round2-score-debian-apt-kernel-default 20261203T161113Z-2f17b948a453
+run-name: Debian signed kernel package maintenance through Apply round2-score-debian-apt-kernel-default 20261203T161743Z-bdba3f8de353
 on:
   push:
     branches: [automation]
@@ -22,8 +22,8 @@ jobs:
         include: [{"os":"debian12","variant":"candidate","runner":"ubuntu-24.04","seconds":2700,"minutes":60,"fixture":"","artifact_key":"debian12-candidate","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":"kernel-default","debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: 'f10839d3e4a3ed285db465a79f2467809c4bd36a'
-      QUEUED_SOURCE_SHA256: 'b7b7ebfc618ba0cf5067956b77353a416fd86c760375cebf267e0aa5457b3853'
+      SOURCE_COMMIT: 'aae0a8a3d93b3d97dc0feabb06b887c30a9ed339'
+      QUEUED_SOURCE_SHA256: 'dbcd5375db9e14c8a4d22d9c0ec5902053f6e413e23afb7ca61a91c96221880b'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
