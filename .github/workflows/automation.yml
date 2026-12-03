@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: Debian required Exim mail and scorer continuity witness round2-score-debian-exim-required 20261203T173429Z-516b9f01a766
+run-name: Debian required Exim mail and scorer continuity witness round2-score-debian-exim-required 20261203T174020Z-a344a266235c
 on:
   push:
     branches: [automation]
@@ -22,8 +22,8 @@ jobs:
         include: [{"os":"debian12","variant":"candidate","fixture":"exim-required","runner":"ubuntu-24.04","seconds":1200,"minutes":35,"artifact_key":"debian12-candidate-exim-required","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: '4f54133e4e61cdaa72daa8b121fca410768f6ea2'
-      QUEUED_SOURCE_SHA256: '762873874d6f3fc2a1dc8253632b38ffed846a09eff898c9002db6aacbd06cd9'
+      SOURCE_COMMIT: '12a43d17a7a1b27e729dce4e92a20ee267855d72'
+      QUEUED_SOURCE_SHA256: 'c0d17a0342fe462e4dd37a7e1d543608e32c93d64a70e74d7b29010911c52ce4'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
