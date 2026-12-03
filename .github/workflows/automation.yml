@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: Debian vsftpd compatible FTPS and required workload witness round2-score-debian-vsftpd 20261203T065457Z-497b75e4b951
+run-name: Debian vsftpd compatible FTPS and required workload witness round2-score-debian-vsftpd 20261203T065955Z-0e146f042c80
 on:
   push:
     branches: [automation]
@@ -18,8 +18,8 @@ jobs:
         include: [{"os":"debian12","variant":"candidate","fixture":"vsftpd-compatible","runner":"ubuntu-24.04","seconds":960,"minutes":27,"artifact_key":"debian12-candidate-vsftpd-compatible","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: '40026615e42399a2c6bacd977c82755242c2d3d9'
-      QUEUED_SOURCE_SHA256: '0bbdc52039afc37cc0f13ad62b2ca4be28b8bd8ef977362a197048a6f4e381ef'
+      SOURCE_COMMIT: 'e5b63945d80c1c1371640c86ae5e9838a8daacdd'
+      QUEUED_SOURCE_SHA256: 'c2c440a45b6474f6d7585a92e8cb26a4e7fc98bdb780a05cfef4e89e7cf04b0f'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
