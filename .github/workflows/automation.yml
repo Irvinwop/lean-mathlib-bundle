@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: One-click score with both README rosters round2-score-rosters 20261203T194837Z-381203efe03a
+run-name: Debian default firewall with required Exim, SSH and scorer round2-score-debian-exim-firewall 20261203T203215Z-a74f21e1bb18
 on:
   push:
     branches: [automation]
@@ -19,11 +19,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{"os":"debian12","variant":"candidate","fixture":"original","runner":"ubuntu-24.04","seconds":2400,"minutes":55,"artifact_key":"debian12-candidate-original","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false},{"os":"debian12","variant":"candidate","fixture":"alternate","runner":"ubuntu-24.04","seconds":2400,"minutes":55,"artifact_key":"debian12-candidate-alternate","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":true,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
+        include: [{"os":"debian12","variant":"candidate","fixture":"exim-firewall","runner":"ubuntu-24.04","seconds":2700,"minutes":60,"artifact_key":"debian12-candidate-exim-firewall","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: 'd4af860f105be0ff9c3a40199a90c34ae120c0c0'
-      QUEUED_SOURCE_SHA256: 'b80e32cae3e2ca47ad163d6c3bc7c92fff3b8b7e34a367ca60b5e7a423a58ee8'
+      SOURCE_COMMIT: '102eb9f02a891ede3fdefdaf4cc81f878105647f'
+      QUEUED_SOURCE_SHA256: 'bf931a24122cc4490abae125b3bc116cbe13426dfb6599230976fd2819a1e23c'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
@@ -237,7 +237,8 @@ jobs:
             python -I -B "$root/source/tools/round2/scoring/result.py" finish "$root" "$CYPAT_SCORE_OS" "$CYPAT_SCORE_VARIANT" "${options[@]}"
             if [[ ( $CYPAT_SCORE_FIXTURE == exim-required || $CYPAT_SCORE_FIXTURE == exim-firewall ) &&
                   ${LINUX_SCORE_OUTCOME:-} != success ]] &&
-                jq -e '.status=="fixture-verified"' "$root/score.json" >/dev/null; then
+                jq -e '.status=="fixture-verified" or (.fixture=="exim-firewall" and .status=="fixture-non-fix")' \
+                  "$root/score.json" >/dev/null; then
               jq 'del(.exim_required, .exim_firewall) | .status="fixture-incomplete"' "$root/score.json" > "$root/score-witness.json"
               mv -T -- "$root/score-witness.json" "$root/score.json"
             fi
