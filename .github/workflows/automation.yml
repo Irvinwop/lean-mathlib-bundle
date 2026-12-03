@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: Debian signed kernel package maintenance through Apply round2-score-debian-apt-kernel-default 20261203T161743Z-bdba3f8de353
+run-name: Debian required Exim mail and scorer continuity witness round2-score-debian-exim-required 20261203T173429Z-516b9f01a766
 on:
   push:
     branches: [automation]
@@ -19,11 +19,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{"os":"debian12","variant":"candidate","runner":"ubuntu-24.04","seconds":2700,"minutes":60,"fixture":"","artifact_key":"debian12-candidate","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":"kernel-default","debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
+        include: [{"os":"debian12","variant":"candidate","fixture":"exim-required","runner":"ubuntu-24.04","seconds":1200,"minutes":35,"artifact_key":"debian12-candidate-exim-required","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: 'aae0a8a3d93b3d97dc0feabb06b887c30a9ed339'
-      QUEUED_SOURCE_SHA256: 'dbcd5375db9e14c8a4d22d9c0ec5902053f6e413e23afb7ca61a91c96221880b'
+      SOURCE_COMMIT: '4f54133e4e61cdaa72daa8b121fca410768f6ea2'
+      QUEUED_SOURCE_SHA256: '762873874d6f3fc2a1dc8253632b38ffed846a09eff898c9002db6aacbd06cd9'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
@@ -99,7 +99,7 @@ jobs:
           cd "$CYPAT_SCORE_ROOT"
           phase=baseline
           if [[ $CYPAT_SCORE_VARIANT == candidate ]]; then phase=candidate; fi
-          if [[ $CYPAT_SCORE_FIXTURE == vsftpd-default ]]; then
+          if [[ $CYPAT_SCORE_FIXTURE == vsftpd-default || $CYPAT_SCORE_FIXTURE == exim-required ]]; then
             jq -e '.targets.debian12.candidate | length==1 and (.[0] | has("actions") and (has("url")|not))' \
               source/ci/round2-score-inputs.json >/dev/null 2>&1
           fi
@@ -200,8 +200,9 @@ jobs:
           mkdir -p "$root"
           if [[ $CYPAT_SCORE_FIXTURE == wireshark-paired && $SCORE_SOURCE_OUTCOME != success ]]; then
             printf '%s\n' '{"os":"mint","variant":"candidate","fixture":"wireshark-paired","status":"unverified","fixed":null,"total":null,"penalties":null,"items":[],"penalty_items":[]}' > "$root/score.json"
-          elif [[ $CYPAT_SCORE_FIXTURE == vsftpd-default && $SCORE_SOURCE_OUTCOME != success ]]; then
-            printf '%s\n' '{"os":"debian12","variant":"candidate","fixture":"vsftpd-default","status":"unverified","fixed":null,"total":null,"penalties":null,"items":[],"penalty_items":[]}' > "$root/score.json"
+          elif [[ ( $CYPAT_SCORE_FIXTURE == vsftpd-default || $CYPAT_SCORE_FIXTURE == exim-required ) && ${SCORE_SOURCE_OUTCOME:-} != success ]]; then
+            printf '{"os":"debian12","variant":"candidate","fixture":"%s","status":"unverified","fixed":null,"total":null,"penalties":null,"items":[],"penalty_items":[]}\n' \
+              "$CYPAT_SCORE_FIXTURE" > "$root/score.json"
           elif [[ $CYPAT_SCORE_FIXTURE == wireshark-paired ]]; then
             /usr/bin/python3 -I -B "$root/source/tools/round2/scoring/mint-wireshark-paired/hosted-score.py" finish "$root" \
               "$QUEUED_SOURCE_SHA256" "$SOURCE_COMMIT" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
@@ -234,6 +235,11 @@ jobs:
             if [[ -n $CYPAT_SCORE_FREEBSD_ROOTFS ]]; then options+=(--freebsd-rootfs "$CYPAT_SCORE_FREEBSD_ROOTFS"); fi
             if [[ $CYPAT_SCORE_OS == freebsd ]]; then options+=(--freebsd-stock-outcome "${FREEBSD_STOCK_OUTCOME:-}"); fi
             python -I -B "$root/source/tools/round2/scoring/result.py" finish "$root" "$CYPAT_SCORE_OS" "$CYPAT_SCORE_VARIANT" "${options[@]}"
+            if [[ $CYPAT_SCORE_FIXTURE == exim-required && ${LINUX_SCORE_OUTCOME:-} != success ]] &&
+                jq -e '.status=="fixture-verified"' "$root/score.json" >/dev/null; then
+              jq 'del(.exim_required) | .status="fixture-incomplete"' "$root/score.json" > "$root/score-witness.json"
+              mv -T -- "$root/score-witness.json" "$root/score.json"
+            fi
           else
             printf '{"os":"%s","variant":"%s","status":"unverified","fixed":null,"total":null,"penalties":null,"items":[],"penalty_items":[]}\n' \
               "$CYPAT_SCORE_OS" "$CYPAT_SCORE_VARIANT" > "$root/score.json"
