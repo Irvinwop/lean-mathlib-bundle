@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: One-click Debian score with a different README roster and ports round2-score-debian-roster 20261203T032014Z-67b2568ef23f
+run-name: One-click Debian score with a malformed Desktop README round2-score-debian-malformed 20261203T034218Z-a26f36acf16e
 on:
   push:
     branches: [automation]
@@ -15,11 +15,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{"os":"debian12","variant":"candidate","debian_declared_tcp":"mismatch","runner":"ubuntu-24.04","seconds":2400,"minutes":55,"fixture":"","artifact_key":"debian12-candidate","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":true,"debian_malformed":false,"debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
+        include: [{"os":"debian12","variant":"candidate","debian_declared_tcp":"netbios","runner":"ubuntu-24.04","seconds":2400,"minutes":58,"fixture":"","artifact_key":"debian12-candidate","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":true,"debian_malformed":true,"debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: '8abb15c77621ebe9231430b0c319018358fbb0e7'
-      QUEUED_SOURCE_SHA256: '093313407f578d125681578f2c525c9e18eb29c82b2910f9139593c84ea38e1e'
+      SOURCE_COMMIT: '4d35388c98dbaa24fd449a8da73a1b8d5c5edc8b'
+      QUEUED_SOURCE_SHA256: '802a7e11c67e9dd726f7097186e751ad7b9cc81f86858fc4f2037ba4ed370836'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
@@ -170,6 +170,7 @@ jobs:
           SCORE_SOURCE_OUTCOME: ${{ steps.score_source.outcome }}
           LINUX_SCORE_OUTCOME: ${{ steps.linux_score.outcome }}
           DEBIAN_DECLARED_TCP_OBSERVED: ${{ steps.linux_score.outputs.debian_declared_tcp }}
+          DEBIAN_NETBIOS_SHA256: ${{ steps.linux_score.outputs.debian_netbios_sha256 }}
         shell: bash
         run: |
           set -euo pipefail
@@ -180,7 +181,8 @@ jobs:
           elif [[ $CYPAT_SCORE_FIXTURE == wireshark-paired ]]; then
             /usr/bin/python3 -I -B "$root/source/tools/round2/scoring/mint-wireshark-paired/hosted-score.py" finish "$root" \
               "$QUEUED_SOURCE_SHA256" "$SOURCE_COMMIT" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
-          elif [[ -f $root/source/tools/round2/scoring/result.py ]]; then
+          elif [[ ${CYPAT_SCORE_DEBIAN_DECLARED_TCP:-0} != netbios || ${SCORE_SOURCE_OUTCOME:-} == success ]] &&
+               [[ -f $root/source/tools/round2/scoring/result.py ]]; then
             options=()
             if [[ $CYPAT_SCORE_SERVER_IIS_SEED_ONLY == 1 ]]; then options+=(--server-iis-seed-only); fi
             if [[ $CYPAT_SCORE_OS == server2022 && $CYPAT_SCORE_VARIANT == candidate &&
@@ -208,9 +210,33 @@ jobs:
               "$CYPAT_SCORE_OS" "$CYPAT_SCORE_VARIANT" > "$root/score.json"
           fi
           if [[ ${CYPAT_SCORE_DEBIAN_DECLARED_TCP:-0} != 0 ]]; then
+            netbios_receipt=null
+            sidecar="$root/debian-netbios-witness.json"
+            if [[ $CYPAT_SCORE_DEBIAN_DECLARED_TCP == netbios && ${DEBIAN_DECLARED_TCP_OBSERVED:-} == netbios &&
+                  ${SCORE_SOURCE_OUTCOME:-} == success && ${LINUX_SCORE_OUTCOME:-} == success &&
+                  $CYPAT_SCORE_OS == debian12 && $CYPAT_SCORE_VARIANT == candidate && -z $CYPAT_SCORE_FIXTURE &&
+                  ${CYPAT_SCORE_DEBIAN_ROSTER:-0} == 1 && ${CYPAT_SCORE_DEBIAN_MALFORMED:-0} == 1 &&
+                  ${SOURCE_COMMIT:-} =~ ^[a-f0-9]{40}$ && ${QUEUED_SOURCE_SHA256:-} =~ ^[a-f0-9]{64}$ &&
+                  ${GITHUB_RUN_ID:-} =~ ^[1-9][0-9]*$ && ${GITHUB_RUN_ATTEMPT:-} =~ ^[1-9][0-9]*$ &&
+                  ${DEBIAN_NETBIOS_SHA256:-} =~ ^[a-f0-9]{64}$ &&
+                  -f $sidecar && ! -L $sidecar && $(stat -c %s -- "$sidecar") -le 1024 &&
+                  $(sha256sum -- "$sidecar") == "$DEBIAN_NETBIOS_SHA256  $sidecar" ]]; then
+              netbios_receipt=$(jq -ce --arg source "$QUEUED_SOURCE_SHA256" --arg commit "$SOURCE_COMMIT" \
+                --arg action "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" \
+                --slurpfile witness "$sidecar" --slurpfile catalog "$root/source/ci/round2-score-inputs.json" '
+                select(.status=="scored" and (.apply_exit==0 or .apply_exit==1 or .apply_exit==2) and .penalties==0 and
+                  ([.items[]|select(.id=="firewall-enabled")]==[{id:"firewall-enabled",seeded:true,fixed:true}])) |
+                .fixture_input as $input |
+                select(($input|type=="object") and
+                  ([$catalog[0].targets.debian12.candidate[] | select(.id=="candidate") | {sha256,bytes}])==[$input]) |
+                {mode:"netbios",verified:true,before:true,after:true,source_sha256:$source,source_commit:$commit,
+                 action_id:$action,run_attempt:$attempt,fixture_input:$input} |
+                select($witness==[.])' "$root/score.json" 2>/dev/null) || netbios_receipt=null
+            fi
             jq --arg mode "$CYPAT_SCORE_DEBIAN_DECLARED_TCP" --arg observed "${DEBIAN_DECLARED_TCP_OBSERVED:-}" \
-              --arg outcome "${LINUX_SCORE_OUTCOME:-}" '
-              .debian_declared_tcp = {mode:$mode, verified:(.status=="scored" and $observed==$mode and $outcome=="success")} |
+              --arg outcome "${LINUX_SCORE_OUTCOME:-}" --argjson netbios "$netbios_receipt" '
+              .debian_declared_tcp = (if $mode=="netbios" then $netbios // {mode:$mode,verified:false} else
+                {mode:$mode,verified:(.status=="scored" and $observed==$mode and $outcome=="success")} end) |
               if .debian_declared_tcp.verified then . else
                 .status="fixture-incomplete" | .fixed=null | .total=null | .penalties=null | .items=[] | .penalty_items=[]
               end' "$root/score.json" > "$root/score-witness.json"
