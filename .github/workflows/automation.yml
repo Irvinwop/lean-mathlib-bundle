@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: Debian default firewall with required Exim, SSH and scorer round2-score-debian-exim-firewall 20261203T203215Z-a74f21e1bb18
+run-name: Debian required explicit FTPS, default Apply and selected Undo witness round2-score-debian-vsftpd-required 20261203T210626Z-dbfd6f649979
 on:
   push:
     branches: [automation]
@@ -19,11 +19,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{"os":"debian12","variant":"candidate","fixture":"exim-firewall","runner":"ubuntu-24.04","seconds":2700,"minutes":60,"artifact_key":"debian12-candidate-exim-firewall","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
+        include: [{"os":"debian12","variant":"candidate","fixture":"vsftpd-required","runner":"ubuntu-24.04","seconds":2700,"minutes":60,"artifact_key":"debian12-candidate-vsftpd-required","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: '102eb9f02a891ede3fdefdaf4cc81f878105647f'
-      QUEUED_SOURCE_SHA256: 'bf931a24122cc4490abae125b3bc116cbe13426dfb6599230976fd2819a1e23c'
+      SOURCE_COMMIT: '587b7f86535a12a4ee403e0ab80504ca4bc1615c'
+      QUEUED_SOURCE_SHA256: '49d5b6dabf31c6bea84c001ff08662fed7db51d1577cdfcb2b66153f0a434a18'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
@@ -99,7 +99,8 @@ jobs:
           cd "$CYPAT_SCORE_ROOT"
           phase=baseline
           if [[ $CYPAT_SCORE_VARIANT == candidate ]]; then phase=candidate; fi
-          if [[ $CYPAT_SCORE_FIXTURE == vsftpd-default || $CYPAT_SCORE_FIXTURE == exim-required || $CYPAT_SCORE_FIXTURE == exim-firewall ]]; then
+          if [[ $CYPAT_SCORE_FIXTURE == vsftpd-default || $CYPAT_SCORE_FIXTURE == vsftpd-required ||
+                $CYPAT_SCORE_FIXTURE == exim-required || $CYPAT_SCORE_FIXTURE == exim-firewall ]]; then
             jq -e '.targets.debian12.candidate | length==1 and (.[0] | has("actions") and (has("url")|not))' \
               source/ci/round2-score-inputs.json >/dev/null 2>&1
           fi
@@ -200,7 +201,9 @@ jobs:
           mkdir -p "$root"
           if [[ $CYPAT_SCORE_FIXTURE == wireshark-paired && $SCORE_SOURCE_OUTCOME != success ]]; then
             printf '%s\n' '{"os":"mint","variant":"candidate","fixture":"wireshark-paired","status":"unverified","fixed":null,"total":null,"penalties":null,"items":[],"penalty_items":[]}' > "$root/score.json"
-          elif [[ ( $CYPAT_SCORE_FIXTURE == vsftpd-default || $CYPAT_SCORE_FIXTURE == exim-required || $CYPAT_SCORE_FIXTURE == exim-firewall ) && ${SCORE_SOURCE_OUTCOME:-} != success ]]; then
+          elif [[ ( $CYPAT_SCORE_FIXTURE == vsftpd-default || $CYPAT_SCORE_FIXTURE == vsftpd-required ||
+                    $CYPAT_SCORE_FIXTURE == exim-required || $CYPAT_SCORE_FIXTURE == exim-firewall ) &&
+                  ${SCORE_SOURCE_OUTCOME:-} != success ]]; then
             printf '{"os":"debian12","variant":"candidate","fixture":"%s","status":"unverified","fixed":null,"total":null,"penalties":null,"items":[],"penalty_items":[]}\n' \
               "$CYPAT_SCORE_FIXTURE" > "$root/score.json"
           elif [[ $CYPAT_SCORE_FIXTURE == wireshark-paired ]]; then
@@ -229,7 +232,7 @@ jobs:
               kernel-default) options+=(--debian-apt-kernel-default) ;;
             esac
             if [[ -n $CYPAT_SCORE_FIXTURE ]]; then options+=(--fixture "$CYPAT_SCORE_FIXTURE"); fi
-            if [[ $CYPAT_SCORE_FIXTURE == vsftpd-default ]]; then
+            if [[ $CYPAT_SCORE_FIXTURE == vsftpd-default || $CYPAT_SCORE_FIXTURE == vsftpd-required ]]; then
               options+=(--debian-vsftpd-default-outcome "${LINUX_SCORE_OUTCOME:-}")
             fi
             if [[ -n $CYPAT_SCORE_FREEBSD_ROOTFS ]]; then options+=(--freebsd-rootfs "$CYPAT_SCORE_FREEBSD_ROOTFS"); fi
