@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: Debian vsftpd default Apply and selected Undo witness round2-score-debian-vsftpd-default 20261203T113225Z-24f702b28856
+run-name: Debian vsftpd default Apply and selected Undo witness round2-score-debian-vsftpd-default 20261203T115500Z-b1e1027b9005
 on:
   push:
     branches: [automation]
@@ -21,8 +21,8 @@ jobs:
         include: [{"os":"debian12","variant":"candidate","fixture":"vsftpd-default","runner":"ubuntu-24.04","seconds":2700,"minutes":60,"artifact_key":"debian12-candidate-vsftpd-default","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: '536f646b6ff9ecbae54038dcb0888d82b4a6a608'
-      QUEUED_SOURCE_SHA256: '63617a39e5159b45166e5f2732f3974a08afcfa7fe3e793dde8e86a7c5468a7d'
+      SOURCE_COMMIT: 'c9c349bb7da1b9050ed02cb4e59912ba53ac6218'
+      QUEUED_SOURCE_SHA256: '38417c38500e8166ddc8f55a2b0c3903da95116a8f609b03e71e9dc9a6e0f0ea'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
