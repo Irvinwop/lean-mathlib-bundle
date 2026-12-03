@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: One-click Debian score with a malformed Desktop README round2-score-debian-malformed 20261203T034218Z-a26f36acf16e
+run-name: One-click Debian score with a malformed Desktop README round2-score-debian-malformed 20261203T041450Z-9870b972678f
 on:
   push:
     branches: [automation]
@@ -18,8 +18,8 @@ jobs:
         include: [{"os":"debian12","variant":"candidate","debian_declared_tcp":"netbios","runner":"ubuntu-24.04","seconds":2400,"minutes":58,"fixture":"","artifact_key":"debian12-candidate","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":true,"debian_malformed":true,"debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: '4d35388c98dbaa24fd449a8da73a1b8d5c5edc8b'
-      QUEUED_SOURCE_SHA256: '802a7e11c67e9dd726f7097186e751ad7b9cc81f86858fc4f2037ba4ed370836'
+      SOURCE_COMMIT: 'f1d0ea195adf784a67b38cc6aeb5a7edeca629e1'
+      QUEUED_SOURCE_SHA256: 'df6e04c106f4c18bff2bc542678f2440e2adb6ec7584607cdfae798ed2eb42e9'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
@@ -116,6 +116,19 @@ jobs:
               ' || status=$?
           else
             bash source/tools/round2/scoring/run-container.sh >fixture.log 2>&1 || status=$?
+          fi
+          if [[ ${CYPAT_SCORE_DEBIAN_DECLARED_TCP:-0} == netbios ]]; then
+            grep -E \
+              -e '^debian fixture phase (before|apply|after|netbios-witness-(before|after)|netbios-score-check|netbios-receipt)$' \
+              -e '^NetBIOS firewall witness failed: (initial firewall inactive|final firewall active|unchanged stock nmbd identity|kernel firewall readback)$' \
+              -e '^NetBIOS firewall witness failed: (required HTTP|signed SMB peer|external HTTPS|firewall readback|stock nmbd identity) \((before|after)\)$' \
+              -e '^IPv[46] (clean inactive starting filter|active INPUT and OUTPUT defaults|(INPUT|OUTPUT) hook order changed)$' \
+              -e '^IPv[46] (persisted (before|after) rules changed|unexpected persisted input rule addition, loss or reordering|other persisted user rules changed)$' \
+              -e '^IPv[46] (kernel ufw6?-(before|after|user)-(input|output) differs from source|missing configured (input|output) TCP canary)$' \
+              -e '^IPv[46] ufw6?-(before-logging-input|after-logging-input|reject-input|track-input) has unexpected packet verdicts$' \
+              -e '^IPv[46] (NetBIOS skip-to-policy does not drop|missing stock UDP 13[78] policy jump|non-local traffic chain changed)$' \
+              -e '^IPv[46] (logging chain has an unexpected verdict|ufw6?-user-(limit|limit-accept|logging-input) changed)$' \
+              fixture.log || true
           fi
           if [[ -f legacy-status.log ]]; then grep '^legacy-debian:' legacy-status.log | cut -c1-200 || true; fi
           exit "$status"
