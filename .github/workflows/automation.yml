@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: One-click Server score with the original roster round2-score-server-original 20261203T100420Z-2cdfb106cc52
+run-name: Debian vsftpd default Apply and selected Undo witness round2-score-debian-vsftpd-default 20261203T111445Z-1256965a2fc9
 on:
   push:
     branches: [automation]
@@ -18,11 +18,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{"os":"server2022","variant":"candidate","fixture":"original","runner":"windows-2022","seconds":2160,"minutes":55,"artifact_key":"server2022-candidate-original","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
+        include: [{"os":"debian12","variant":"candidate","fixture":"vsftpd-default","runner":"ubuntu-24.04","seconds":2700,"minutes":60,"artifact_key":"debian12-candidate-vsftpd-default","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: '48f66911098c8420d2ed4711ddcd47604ce87c6f'
-      QUEUED_SOURCE_SHA256: '2ad7ad0ac107a10111ea3bb548cc38db1df0ee5073dac66d3082aa6e830aa0dd'
+      SOURCE_COMMIT: 'e92f8894cdbbcc49c34c6a95bf6fc5af9080ff73'
+      QUEUED_SOURCE_SHA256: 'babf58d6f9e9db03add350b6ea8448ab2d5fe5148f4b25820645269f1f00c75e'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
@@ -98,6 +98,10 @@ jobs:
           cd "$CYPAT_SCORE_ROOT"
           phase=baseline
           if [[ $CYPAT_SCORE_VARIANT == candidate ]]; then phase=candidate; fi
+          if [[ $CYPAT_SCORE_FIXTURE == vsftpd-default ]]; then
+            jq -e '.targets.debian12.candidate | length==1 and (.[0] | has("actions") and (has("url")|not))' \
+              source/ci/round2-score-inputs.json >/dev/null 2>&1
+          fi
           python -I -B source/tools/round2/scoring/fetch-input "$CYPAT_SCORE_OS" "$phase" inputs --id "$CYPAT_SCORE_VARIANT" >input.json 2>input.log
       - name: Seed and score inside the Linux systemd container
         id: linux_score
@@ -195,6 +199,8 @@ jobs:
           mkdir -p "$root"
           if [[ $CYPAT_SCORE_FIXTURE == wireshark-paired && $SCORE_SOURCE_OUTCOME != success ]]; then
             printf '%s\n' '{"os":"mint","variant":"candidate","fixture":"wireshark-paired","status":"unverified","fixed":null,"total":null,"penalties":null,"items":[],"penalty_items":[]}' > "$root/score.json"
+          elif [[ $CYPAT_SCORE_FIXTURE == vsftpd-default && $SCORE_SOURCE_OUTCOME != success ]]; then
+            printf '%s\n' '{"os":"debian12","variant":"candidate","fixture":"vsftpd-default","status":"unverified","fixed":null,"total":null,"penalties":null,"items":[],"penalty_items":[]}' > "$root/score.json"
           elif [[ $CYPAT_SCORE_FIXTURE == wireshark-paired ]]; then
             /usr/bin/python3 -I -B "$root/source/tools/round2/scoring/mint-wireshark-paired/hosted-score.py" finish "$root" \
               "$QUEUED_SOURCE_SHA256" "$SOURCE_COMMIT" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
@@ -220,6 +226,9 @@ jobs:
               kernel) options+=(--debian-apt-kernel) ;;
             esac
             if [[ -n $CYPAT_SCORE_FIXTURE ]]; then options+=(--fixture "$CYPAT_SCORE_FIXTURE"); fi
+            if [[ $CYPAT_SCORE_FIXTURE == vsftpd-default ]]; then
+              options+=(--debian-vsftpd-default-outcome "${LINUX_SCORE_OUTCOME:-}")
+            fi
             if [[ -n $CYPAT_SCORE_FREEBSD_ROOTFS ]]; then options+=(--freebsd-rootfs "$CYPAT_SCORE_FREEBSD_ROOTFS"); fi
             if [[ $CYPAT_SCORE_OS == freebsd ]]; then options+=(--freebsd-stock-outcome "${FREEBSD_STOCK_OUTCOME:-}"); fi
             python -I -B "$root/source/tools/round2/scoring/result.py" finish "$root" "$CYPAT_SCORE_OS" "$CYPAT_SCORE_VARIANT" "${options[@]}"
