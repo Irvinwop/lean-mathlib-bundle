@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: Debian vsftpd compatible FTPS and required workload witness round2-score-debian-vsftpd 20261203T074651Z-74fc450dffb2
+run-name: Debian signed kernel package maintenance witness round2-score-debian-apt-kernel 20261203T094952Z-fca4886f359a
 on:
   push:
     branches: [automation]
@@ -9,17 +9,20 @@ permissions:
   actions: read
 jobs:
   score_harness:
-    name: ${{ matrix.debian_apt == 'libreoffice' && 'Verify Debian signed LibreOffice maintenance and Writer' || matrix.debian_apt && 'Verify Debian authenticated package maintenance' || matrix.server_iis_seed_only && 'Verify Server alternate IIS fixture' || format('Score {0} {1}{2}', matrix.os, matrix.variant, matrix.fixture && format(' ({0})', matrix.fixture) || '') }}
+    name: ${{ matrix.debian_apt == 'libreoffice' && 'Verify Debian signed LibreOffice maintenance and Writer' ||
+      matrix.debian_apt == 'kernel' && 'Verify Debian signed kernel package maintenance' ||
+      matrix.debian_apt && 'Verify Debian authenticated package maintenance' || matrix.server_iis_seed_only && 'Verify Server alternate IIS fixture' ||
+      format('Score {0} {1}{2}', matrix.os, matrix.variant, matrix.fixture && format(' ({0})', matrix.fixture) || '') }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: ${{ matrix.minutes }}
     strategy:
       fail-fast: false
       matrix:
-        include: [{"os":"debian12","variant":"candidate","fixture":"vsftpd-compatible","runner":"ubuntu-24.04","seconds":960,"minutes":27,"artifact_key":"debian12-candidate-vsftpd-compatible","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
+        include: [{"os":"debian12","variant":"candidate","runner":"ubuntu-24.04","seconds":2400,"minutes":60,"fixture":"","artifact_key":"debian12-candidate","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":"kernel","debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: 'd4f562a3797b62c7cd5caa4bafde6fa7e6a84a07'
-      QUEUED_SOURCE_SHA256: '5696c9fd01e05507602a1bb9f8544581a4bf3f6ad30573fef909180225aba811'
+      SOURCE_COMMIT: '5d967f59ed3a3651ca623f12da5f4db92417be6f'
+      QUEUED_SOURCE_SHA256: 'a9cc1273318fae26a97ff1fcae8d94cfb85f2842350cda3e3a670235e0b6c108'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
@@ -28,7 +31,7 @@ jobs:
       CYPAT_SCORE_DEBIAN_DECLARED_TCP: ${{ matrix.debian_declared_tcp || '0' }}
       CYPAT_SCORE_DEBIAN_FTP: ${{ matrix.debian_ftp && '1' || '0' }}
       CYPAT_SCORE_DEBIAN_PROFTPD: ${{ matrix.debian_proftpd == 'runtime' && 'runtime' || (matrix.debian_proftpd && '1' || '0') }}
-      CYPAT_SCORE_DEBIAN_APT: ${{ matrix.debian_apt == 'libreoffice' && 'libreoffice' || matrix.debian_apt && '1' || '0' }}
+      CYPAT_SCORE_DEBIAN_APT: ${{ (matrix.debian_apt == 'libreoffice' || matrix.debian_apt == 'kernel') && matrix.debian_apt || matrix.debian_apt && '1' || '0' }}
       CYPAT_SCORE_SERVER_ROSTER: ${{ matrix.server_roster && '1' || '0' }}
       CYPAT_SCORE_SERVER_MALFORMED: ${{ matrix.server_malformed && '1' || '0' }}
       CYPAT_SCORE_SERVER_README_GROUPS: ${{ matrix.server_readme_groups && '1' || '0' }}
@@ -214,6 +217,7 @@ jobs:
             case ${CYPAT_SCORE_DEBIAN_APT:-0} in
               1) options+=(--debian-apt) ;;
               libreoffice) options+=(--debian-apt-libreoffice) ;;
+              kernel) options+=(--debian-apt-kernel) ;;
             esac
             if [[ -n $CYPAT_SCORE_FIXTURE ]]; then options+=(--fixture "$CYPAT_SCORE_FIXTURE"); fi
             if [[ -n $CYPAT_SCORE_FREEBSD_ROOTFS ]]; then options+=(--freebsd-rootfs "$CYPAT_SCORE_FREEBSD_ROOTFS"); fi
