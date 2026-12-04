@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: Mint stock SSH live root-login policy and required session witness round2-score-mint-ssh-policy 20261204T074555Z-4cd67b78dade
+run-name: Mint stock SSH live root-login policy and required session witness round2-score-mint-ssh-policy 20261204T075250Z-cbfefa60ec29
 on:
   push:
     branches: [automation]
@@ -22,8 +22,8 @@ jobs:
         include: [{"os":"mint","variant":"candidate","fixture":"ssh-policy","runner":"ubuntu-22.04","seconds":3200,"minutes":67,"artifact_key":"mint-candidate-ssh-policy","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: 'b53a08eac01cc9e8451eef384c2b791e057e473d'
-      QUEUED_SOURCE_SHA256: 'b430993294603573884edac6343482034ceeac54f8cd325b9c056875cee9669f'
+      SOURCE_COMMIT: '67877816a2f20ac6d133e3df66e7b11ccc5e1fba'
+      QUEUED_SOURCE_SHA256: '98a0d766cbbfa575fd83aca65143a4afeecd82df9f5c59c9220bfabc89fcd039'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
@@ -388,7 +388,7 @@ jobs:
           path: ${{ runner.temp }}/mint-updates.cms
           if-no-files-found: error
           retention-days: 3
-      - name: Seal the Mint SSH component reason
+      - name: Seal the Mint SSH diagnostic reason
         if: always() && !cancelled() && matrix.fixture == 'ssh-policy'
         id: mint_ssh_diagnostics
         env:
@@ -405,14 +405,15 @@ jobs:
           printf '%s' "$REPORT_CERT_BASE64" | base64 -d >mint-ssh-diagnostic-report.crt
           jq -ne --arg source "$QUEUED_SOURCE_SHA256" --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" \
             --slurpfile data "$reason" --slurpfile score score.json '
-            select(($data|length)==1 and ($score|length)==1 and $score[0].fixture_phase=="guest-component" and
+            select(($data|length)==1 and ($score|length)==1 and
+              ($score[0].fixture_phase=="guest-component" or $score[0].status=="scored") and
               ($data[0] | keys==["artifact","reason"] and .artifact==$score[0].fixture_input.sha256 and
                 (.reason | type=="string" and length>=1 and length<=768))) |
             {source_sha256:$source,action_id:$run,run_attempt:$attempt,diagnostics:$data[0]}' >mint-ssh-diagnostic-report.json
           openssl cms -encrypt -binary -aes-256-gcm -outform DER -in mint-ssh-diagnostic-report.json \
             -out "$RUNNER_TEMP/mint-ssh-diagnostics.cms" mint-ssh-diagnostic-report.crt
           printf 'sealed=yes\n' >>"$GITHUB_OUTPUT"
-      - name: Upload the encrypted Mint SSH component reason
+      - name: Upload the encrypted Mint SSH diagnostic reason
         if: always() && !cancelled() && steps.mint_ssh_diagnostics.outputs.sealed == 'yes'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
