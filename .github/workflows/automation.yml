@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: Mint stock SSH live root-login policy and required session witness round2-score-mint-ssh-policy 20261204T053028Z-9314c2d6b491
+run-name: Mint stock SSH live root-login policy and required session witness round2-score-mint-ssh-policy 20261204T053510Z-8249e1c8e03c
 on:
   push:
     branches: [automation]
@@ -22,8 +22,8 @@ jobs:
         include: [{"os":"mint","variant":"candidate","fixture":"ssh-policy","runner":"ubuntu-22.04","seconds":2100,"minutes":45,"artifact_key":"mint-candidate-ssh-policy","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: '74aea765c72b2006fe466511c918123911d88123'
-      QUEUED_SOURCE_SHA256: '6722961a463cf32f4c215a2d732a65cca780b96e68783b699d41de488ccfbd11'
+      SOURCE_COMMIT: 'af8b0065cda87ca8a8c654f31ac1d0193094179a'
+      QUEUED_SOURCE_SHA256: '863227d51e7f65ea53c3795eaf82479d65f4eb5f345dca9d67f69d417daa3cd5'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
