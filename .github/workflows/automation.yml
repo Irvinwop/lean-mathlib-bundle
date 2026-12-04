@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: One-click score with both README rosters round2-score-rosters 20261204T032656Z-f337a0ff3047
+run-name: Debian RC193 optional Exim historical comparison round2-score-debian-exim-optional-baseline 20261204T035420Z-9ec145e2ab1d
 on:
   push:
     branches: [automation]
@@ -19,11 +19,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{"os":"debian12","variant":"candidate","fixture":"original","runner":"ubuntu-24.04","seconds":2400,"minutes":55,"artifact_key":"debian12-candidate-original","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false},{"os":"debian12","variant":"candidate","fixture":"alternate","runner":"ubuntu-24.04","seconds":2400,"minutes":55,"artifact_key":"debian12-candidate-alternate","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":true,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
+        include: [{"os":"debian12","variant":"candidate","fixture":"exim-optional-baseline","runner":"ubuntu-24.04","seconds":2700,"minutes":60,"artifact_key":"debian12-candidate-exim-optional-baseline","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: 'ed910cf2d84400491e36d9b89d468b948013df5f'
-      QUEUED_SOURCE_SHA256: '8a90ee2dd247abeab3f384206c82e964dca34b4affb0359651a6088b1bec1d04'
+      SOURCE_COMMIT: 'a1092533244d4c6fbe2fbc7125f11f7839c48520'
+      QUEUED_SOURCE_SHA256: '5d1bc441e61bfdc8ab60ecc5046ed7fe7b75fc9cefe67e656d8a387180db1358'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
@@ -100,9 +100,14 @@ jobs:
           phase=baseline
           if [[ $CYPAT_SCORE_VARIANT == candidate ]]; then phase=candidate; fi
           if [[ $CYPAT_SCORE_FIXTURE == vsftpd-default || $CYPAT_SCORE_FIXTURE == vsftpd-required ||
-                $CYPAT_SCORE_FIXTURE == exim-required || $CYPAT_SCORE_FIXTURE == exim-firewall ||
-                $CYPAT_SCORE_FIXTURE == exim-optional ]]; then
+                $CYPAT_SCORE_FIXTURE == exim-* ]]; then
             jq -e '.targets.debian12.candidate | length==1 and (.[0] | has("actions") and (has("url")|not))' \
+              source/ci/round2-score-inputs.json >/dev/null 2>&1
+          fi
+          if [[ $CYPAT_SCORE_FIXTURE == exim-optional-baseline ]]; then
+            jq -es --slurpfile identity source/tools/round2/scoring/debian-exim-required/optional-baseline-identity.json '
+              length==1 and ($identity|length)==1 and
+              (.[0].targets.debian12.candidate | map({sha256,bytes}))==[$identity[0].candidate]' \
               source/ci/round2-score-inputs.json >/dev/null 2>&1
           fi
           python -I -B source/tools/round2/scoring/fetch-input "$CYPAT_SCORE_OS" "$phase" inputs --id "$CYPAT_SCORE_VARIANT" >input.json 2>input.log
@@ -203,8 +208,7 @@ jobs:
           if [[ $CYPAT_SCORE_FIXTURE == wireshark-paired && $SCORE_SOURCE_OUTCOME != success ]]; then
             printf '%s\n' '{"os":"mint","variant":"candidate","fixture":"wireshark-paired","status":"unverified","fixed":null,"total":null,"penalties":null,"items":[],"penalty_items":[]}' > "$root/score.json"
           elif [[ ( $CYPAT_SCORE_FIXTURE == vsftpd-default || $CYPAT_SCORE_FIXTURE == vsftpd-required ||
-                    $CYPAT_SCORE_FIXTURE == exim-required || $CYPAT_SCORE_FIXTURE == exim-firewall ||
-                    $CYPAT_SCORE_FIXTURE == exim-optional ) &&
+                    $CYPAT_SCORE_FIXTURE == exim-* ) &&
                   ${SCORE_SOURCE_OUTCOME:-} != success ]]; then
             printf '{"os":"debian12","variant":"candidate","fixture":"%s","status":"unverified","fixed":null,"total":null,"penalties":null,"items":[],"penalty_items":[]}\n' \
               "$CYPAT_SCORE_FIXTURE" > "$root/score.json"
@@ -240,12 +244,10 @@ jobs:
             if [[ -n $CYPAT_SCORE_FREEBSD_ROOTFS ]]; then options+=(--freebsd-rootfs "$CYPAT_SCORE_FREEBSD_ROOTFS"); fi
             if [[ $CYPAT_SCORE_OS == freebsd ]]; then options+=(--freebsd-stock-outcome "${FREEBSD_STOCK_OUTCOME:-}"); fi
             python -I -B "$root/source/tools/round2/scoring/result.py" finish "$root" "$CYPAT_SCORE_OS" "$CYPAT_SCORE_VARIANT" "${options[@]}"
-            if [[ ( $CYPAT_SCORE_FIXTURE == exim-required || $CYPAT_SCORE_FIXTURE == exim-firewall ||
-                    $CYPAT_SCORE_FIXTURE == exim-optional ) &&
-                  ${LINUX_SCORE_OUTCOME:-} != success ]] &&
-                jq -e '.status=="fixture-verified" or (.fixture=="exim-firewall" and .status=="fixture-non-fix")' \
+            if [[ $CYPAT_SCORE_FIXTURE == exim-* && ${LINUX_SCORE_OUTCOME:-} != success ]] &&
+                jq -e '.status=="fixture-verified" or .status=="fixture-non-fix"' \
                   "$root/score.json" >/dev/null; then
-              jq 'del(.exim_required, .exim_firewall, .exim_optional) | .status="fixture-incomplete"' \
+              jq 'del(.exim_required, .exim_firewall, .exim_optional, .exim_optional_baseline) | .status="fixture-incomplete"' \
                 "$root/score.json" > "$root/score-witness.json"
               mv -T -- "$root/score-witness.json" "$root/score.json"
             fi
