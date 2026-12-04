@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: Mint stock SSH live root-login policy and required session witness round2-score-mint-ssh-policy 20261204T065045Z-f58af6e228e2
+run-name: Mint stock SSH live root-login policy and required session witness round2-score-mint-ssh-policy 20261204T065804Z-900da5845fab
 on:
   push:
     branches: [automation]
@@ -22,8 +22,8 @@ jobs:
         include: [{"os":"mint","variant":"candidate","fixture":"ssh-policy","runner":"ubuntu-22.04","seconds":3200,"minutes":67,"artifact_key":"mint-candidate-ssh-policy","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: '42abb6f07b201c0ddb6a377da71d931036a6938b'
-      QUEUED_SOURCE_SHA256: 'a786d11da3aa46f3495c52905ec5aee6c5dbbbae3e3320b36378b9c33fe4f611'
+      SOURCE_COMMIT: '1dc5dffd192a879f0093c93767fa591f80e0aa7d'
+      QUEUED_SOURCE_SHA256: 'bac240f773d299f6d629fda048134b4df1911efcc169ee1d47461456fad37ccb'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
@@ -386,6 +386,38 @@ jobs:
         with:
           name: encrypted-mint-updates-${{ github.run_attempt }}
           path: ${{ runner.temp }}/mint-updates.cms
+          if-no-files-found: error
+          retention-days: 3
+      - name: Seal the Mint SSH component reason
+        if: always() && !cancelled() && matrix.fixture == 'ssh-policy'
+        id: mint_ssh_diagnostics
+        env:
+          REPORT_CERT_BASE64: 'LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVFekNDQW51Z0F3SUJBZ0lVZE9TMmhZYjRuNkIwTCt3RTZJU25CcENaYVFNd0RRWUpLb1pJaHZjTkFRRUwKQlFBd0dURVhNQlVHQTFVRUF3d09abWw0ZEhWeVpTMXlaWEJ2Y25Rd0hoY05Nall4TURJek1Ea3hNakl3V2hjTgpNell4TURJd01Ea3hNakl3V2pBWk1SY3dGUVlEVlFRRERBNW1hWGgwZFhKbExYSmxjRzl5ZERDQ0FhSXdEUVlKCktvWklodmNOQVFFQkJRQURnZ0dQQURDQ0FZb0NnZ0dCQU12c2YwY2g3QThZMXFWN013Y1lBeHdYbU9YMXVXQ1kKWkltY1BqUUd6dExpS202TVdaSDJmM3lxVTVXNmsvUUZ6SWdBVUlSZWVRMzEwR0xvL0VYQW5MNEFDUmpiK0lEZAozTDhodVpNZHNibTBzUmVwcTVFdVN6SHh1MmhlTU9MUjVpNHNLRktUM3IzWFA5eEI2blJEcTk5ZVBtZlIwMGxvCndmeXF4UnMrWjRJbXVlWVk5YTRMY0hYRm1WT0lMV2trdzk0YkI2SGpLcTVhczBHb21wb2krRVo0TlRlQTlXcFcKcTVmTlZzWmdhK2RCSE51UytLTC91aE9ob3o5a2tDeEZxd0phZnhZd3lBQU5TWThtcnFOUGlyR1I2a0tCRXhMNApaaFBXRFg4VWthWkp5NkpYSVNKZHNzTXVSaDR0OWtwVDd1cW5GbFd5bTRkcGZGQzNaV1RHU29QMGhmRHhVdkdLCjBTVUx1UW1zbHVhdmQxODYwa3lyQTJXT0NuUDZuMjg0dnM0OGUzOTZ6OXpsRkt4NXdyN1dVemxiWVZNODlYdmkKVkh6TDFjcmhHYzk1NFdDbnFNTFczUk8xa2psdE1aMGpYSVhOMS9XMytta3EvbWkwT3hQKzZoN3RpcFcyYzNGbApJUld1RnlVbS9uRWtsTmFhdXlHVGV5N01OcjlsYk8rTHJRSURBUUFCbzFNd1VUQWRCZ05WSFE0RUZnUVU1a3J6CmMrM1NMNmE0VkdBSDRFaUxRK1ZsVGVRd0h3WURWUjBqQkJnd0ZvQVU1a3J6YyszU0w2YTRWR0FINEVpTFErVmwKVGVRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBTkJna3Foa2lHOXcwQkFRc0ZBQU9DQVlFQVl6NFdjcE12Sm1OUwpucHpxL2wwb1VZb1hEREh2TGdJOVczdVI5UVQ5R3hHclE0Z2kxNTFSbnZXeWJNT3o1Y3J5RGZOWXlrOUJTY0tRCkNRNG9wUkNKS29JSUVkSEVhMUJZTlBtbWZLQjNjYUp0ckYrYmdiUks2aFhPTWVONGJ4bzRaYmxCNXR4V1l0WSsKQXNlK3NhNHA1WEtXUE1GTkN5UlJhTGZqVjdKYlM1RE5ma0xTOUZJZjdqVzZaWlcwQnYzTWh2OE11ZGpEYU0rSwoxMjFxTzhNRGQvQXBlcVk3SWJEb25jR214SmpYUUlDcUtoczJVUnRqbE1iUVJMRnZObU0wYWN4R2NkMm9lS3BmCjRTdjR6Slh2V2srdFpXR1d3eGVWRTNDZnJjVHlZMG4zVWs5WWtwbUdqdUpJeU1USExuRlQxQzNmWElBVUJ5RzUKOS9vN3dFaDd5V0pzeGtYa0pRbTNUMU80S1phTm9TbDVzSWNrV0FmWEgrdEdMM2xrSUJnSUdyRUZUQ2t0VXk5bQpwNm10Umxyck9aSXBBY2c3Y0VreWNKWkRTOXZINlJYdHVRSlhLLzZSSUZXMWRkKzRWeEdWM1F4ejJhWkRUTG9IClFjaTFDVmNuU3hvdzJ4TkpGVng0ZlNnZThLbjAzcGJLZzVUMldjWk15WUNva1pNalQyMHUKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo='
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ -n ${CYPAT_SCORE_ROOT:-} ]] || exit 0
+          cd "$CYPAT_SCORE_ROOT"
+          reason=mint-ssh-policy-component-private.json
+          [[ -s $reason && ! -L $reason && $(stat -c %s -- "$reason") -le 4096 ]] || exit 0
+          exec >mint-ssh-diagnostic-sealing.log 2>&1
+          printf '%s' "$REPORT_CERT_BASE64" | base64 -d >mint-ssh-diagnostic-report.crt
+          jq -ne --arg source "$QUEUED_SOURCE_SHA256" --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" \
+            --slurpfile data "$reason" --slurpfile score score.json '
+            select(($data|length)==1 and ($score|length)==1 and $score[0].fixture_phase=="guest-component" and
+              ($data[0] | keys==["artifact","reason"] and .artifact==$score[0].fixture_input.sha256 and
+                (.reason | type=="string" and length>=1 and length<=768))) |
+            {source_sha256:$source,action_id:$run,run_attempt:$attempt,diagnostics:$data[0]}' >mint-ssh-diagnostic-report.json
+          openssl cms -encrypt -binary -aes-256-gcm -outform DER -in mint-ssh-diagnostic-report.json \
+            -out "$RUNNER_TEMP/mint-ssh-diagnostics.cms" mint-ssh-diagnostic-report.crt
+          printf 'sealed=yes\n' >>"$GITHUB_OUTPUT"
+      - name: Upload the encrypted Mint SSH component reason
+        if: always() && !cancelled() && steps.mint_ssh_diagnostics.outputs.sealed == 'yes'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: encrypted-mint-ssh-diagnostics-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mint-ssh-diagnostics.cms
           if-no-files-found: error
           retention-days: 3
       - name: Seal Mint malformed source-routing readback
