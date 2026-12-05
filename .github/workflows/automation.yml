@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: Verify Server ordinary user rights and README exceptions round2-score-server-original 20261205T084106Z-05e23ba03725
+run-name: Verify Server ordinary user rights and README exceptions round2-score-server-original 20261205T094328Z-7f6682d2b82d
 on:
   push:
     branches: [automation]
@@ -23,8 +23,8 @@ jobs:
         include: [{"os":"server2022","variant":"candidate","fixture":"original","server_user_rights":true,"runner":"windows-2022","seconds":2160,"minutes":130,"artifact_key":"server2022-candidate-original","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: '0203c240abcb80c4b0053658eb8427e599786b58'
-      QUEUED_SOURCE_SHA256: 'a8ed9f9d4396cb9a1915ead6d61f763c0f56816db6770db24fe46379fef28955'
+      SOURCE_COMMIT: 'b7d9733fdf4b44fde48475434d1408699d56d11c'
+      QUEUED_SOURCE_SHA256: '0b548569743e69b27f70d20c19004b5b6bde4205b3809d704fbd2e94ea3bae34'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
