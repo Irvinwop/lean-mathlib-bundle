@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: FreeBSD stock fixture (full-stock-lynis) round2-score 20261206T175756Z-445271fbbb72
+run-name: Mint legacy alternate README roster round2-score-rosters 20261206T180801Z-becde5eaa3b9
 on:
   push:
     branches: [automation]
@@ -9,42 +9,29 @@ permissions:
   actions: read
 jobs:
   score_harness:
-    name: ${{ matrix.debian_apt == 'libreoffice' && 'Verify Debian signed LibreOffice maintenance and Writer' ||
-      matrix.debian_apt == 'kernel' && 'Verify Debian signed kernel package maintenance' ||
-      matrix.debian_apt == 'kernel-default' && 'Verify Debian signed kernel package maintenance through Apply' ||
-      matrix.debian_apt && 'Verify Debian authenticated package maintenance' || matrix.server_iis_seed_only && 'Verify Server alternate IIS fixture' ||
-      matrix.server_user_rights && 'Verify Server ordinary user rights and README exceptions' ||
-      format('Score {0} {1}{2}', matrix.os, matrix.variant, matrix.fixture && format(' ({0})', matrix.fixture) || '') }}
+    name: ${{ matrix.debian_apt && 'Verify Debian authenticated package maintenance' || matrix.server_iis_seed_only && 'Verify Server alternate IIS fixture' || format('Score {0} {1}{2}', matrix.os, matrix.variant, matrix.fixture && format(' ({0})', matrix.fixture) || '') }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: ${{ matrix.minutes }}
     strategy:
       fail-fast: false
       matrix:
-        include: [{"os":"freebsd","variant":"candidate","fixture":"full-stock-lynis","runner":"ubuntu-24.04","seconds":420,"minutes":18,"artifact_key":"freebsd-candidate-full-stock-lynis","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"server_user_rights":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
+        include: [{"os":"mint","variant":"candidate","fixture":"alternate","runner":"ubuntu-22.04","seconds":1800,"minutes":55,"artifact_key":"mint-candidate-alternate","mint_witness":true,"mint_reviewed":false,"mint_roster":true,"debian_roster":false,"debian_malformed":false,"debian_ftp":false,"debian_apt":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: '6c03b4c195186359ed8cf391707ee36683039dbf'
-      QUEUED_SOURCE_SHA256: 'd9531584b56058ef9e4b719c6e18ff8b780bd119dce586bcacfe360beb49e243'
+      SOURCE_COMMIT: 'f95f1916f5ba62be5dcdff0620f40bf000d37ac0'
+      QUEUED_SOURCE_SHA256: 'bf391c81a6c7143e4ef4c1e158732aaca57c14bfeba6bf44c2d58b58fb8265e6'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
       CYPAT_SCORE_DEBIAN_ROSTER: ${{ matrix.debian_roster && '1' || '0' }}
       CYPAT_SCORE_DEBIAN_MALFORMED: ${{ matrix.debian_malformed && '1' || '0' }}
-      CYPAT_SCORE_DEBIAN_DECLARED_TCP: ${{ matrix.debian_declared_tcp || '0' }}
       CYPAT_SCORE_DEBIAN_FTP: ${{ matrix.debian_ftp && '1' || '0' }}
-      CYPAT_SCORE_DEBIAN_PROFTPD: ${{ matrix.debian_proftpd == 'runtime' && 'runtime' || (matrix.debian_proftpd && '1' || '0') }}
-      CYPAT_SCORE_DEBIAN_APT: ${{ (matrix.debian_apt == 'libreoffice' || matrix.debian_apt == 'kernel' || matrix.debian_apt == 'kernel-default') && matrix.debian_apt || matrix.debian_apt && '1' || '0' }}
+      CYPAT_SCORE_DEBIAN_APT: ${{ matrix.debian_apt && '1' || '0' }}
       CYPAT_SCORE_SERVER_ROSTER: ${{ matrix.server_roster && '1' || '0' }}
       CYPAT_SCORE_SERVER_MALFORMED: ${{ matrix.server_malformed && '1' || '0' }}
-      CYPAT_SCORE_SERVER_README_GROUPS: ${{ matrix.server_readme_groups && '1' || '0' }}
-      CYPAT_SCORE_SERVER_USER_RIGHTS: ${{ matrix.server_user_rights && '1' || '0' }}
       CYPAT_SCORE_SERVER_IIS_SEED_ONLY: ${{ matrix.server_iis_seed_only && '1' || '0' }}
-      CYPAT_SCORE_SERVER_VISIBLE_SHARE: ${{ matrix.os == 'server2022' && matrix.variant == 'candidate' &&
-        matrix.fixture == 'alternate' && matrix.server_roster && !matrix.server_malformed &&
-        !matrix.server_readme_groups && !matrix.server_iis_seed_only && '1' || '0' }}
       CYPAT_SCORE_MINT_WITNESS: ${{ matrix.mint_witness && '1' || '0' }}
       CYPAT_SCORE_MINT_ROSTER: ${{ matrix.mint_roster && '1' || '0' }}
-      CYPAT_SCORE_MINT_MALFORMED: ${{ matrix.mint_malformed && '1' || '0' }}
       CYPAT_SCORE_MINT_REVIEWED: ${{ matrix.mint_reviewed && '1' || '0' }}
       CYPAT_SCORE_FREEBSD_QUARANTINE: ${{ (matrix.freebsd_quarantine == 'conffiles' || matrix.freebsd_quarantine == 'conffile-metadata' || matrix.freebsd_quarantine == 'acl-observation') && matrix.freebsd_quarantine || (matrix.freebsd_quarantine && '1' || '0') }}
       CYPAT_SCORE_FREEBSD_ROSTER: ${{ matrix.freebsd_roster && '1' || '0' }}
@@ -55,7 +42,6 @@ jobs:
       CYPAT_SCORE_FIXTURE: ${{ matrix.fixture }}
     steps:
       - name: Check out the pinned private source
-        id: score_source
         env:
           SOURCE_KEY: ${{ secrets.FIXTURE_SOURCE_KEY }}
         shell: bash
@@ -101,20 +87,8 @@ jobs:
           cd "$CYPAT_SCORE_ROOT"
           phase=baseline
           if [[ $CYPAT_SCORE_VARIANT == candidate ]]; then phase=candidate; fi
-          if [[ $CYPAT_SCORE_FIXTURE == vsftpd-default || $CYPAT_SCORE_FIXTURE == vsftpd-required ||
-                $CYPAT_SCORE_FIXTURE == exim-* ]]; then
-            jq -e '.targets.debian12.candidate | length==1 and (.[0] | has("actions") and (has("url")|not))' \
-              source/ci/round2-score-inputs.json >/dev/null 2>&1
-          fi
-          if [[ $CYPAT_SCORE_FIXTURE == exim-optional-baseline ]]; then
-            jq -es --slurpfile identity source/tools/round2/scoring/debian-exim-required/optional-baseline-identity.json '
-              length==1 and ($identity|length)==1 and
-              (.[0].targets.debian12.candidate | map({sha256,bytes}))==[$identity[0].candidate]' \
-              source/ci/round2-score-inputs.json >/dev/null 2>&1
-          fi
           python -I -B source/tools/round2/scoring/fetch-input "$CYPAT_SCORE_OS" "$phase" inputs --id "$CYPAT_SCORE_VARIANT" >input.json 2>input.log
       - name: Seed and score inside the Linux systemd container
-        id: linux_score
         if: matrix.os == 'debian12' || matrix.os == 'mint'
         shell: bash
         run: |
@@ -126,27 +100,13 @@ jobs:
             bash source/tools/round2/scoring/run-container.sh 2>&1 |
               tee fixture.log |
               awk '
-                /^Mint Apply [0-9][0-9]?[0-9]?[0-9]?s module (temporary_permissions|apt_config|account_file_permissions|accounts|password_defaults|pwquality|pwhistory|passwords|faillock|mint_samba|mint_shell_startup|files|ssh|mint_persistence|display_manager|mint_base_audit|audit|firewall|sysctl|mint_unclaimed_setid|certificate_distrust|mint_prohibited_packages|package_integrity|openscap_remediation|mint_process_accounting|mint_system_activity|packages|linux_malware_scan)$/ ||
+                /^Mint Apply [0-9][0-9]?[0-9]?[0-9]?s module (temporary_permissions|apt_config|account_file_permissions|accounts|password_defaults|pwquality|pwhistory|passwords|faillock|mint_samba|mint_shell_startup|files|ssh|mint_persistence|display_manager|mint_base_audit|audit|firewall|mint_unclaimed_setid|certificate_distrust|mint_prohibited_packages|package_integrity|openscap_remediation|mint_process_accounting|mint_system_activity|packages|linux_malware_scan)$/ ||
                 /^Mint Apply [0-9][0-9]?[0-9]?[0-9]?s inventory (archive comparison|installer comparison after (archive deadline|unavailable or deferred archives)|unexpected files|installer directory admission|archive permissions|installer file repair|archive content repair)$/ ||
                 /^Mint Apply [0-9][0-9]?[0-9]?[0-9]?s awaiting first admitted stage$/ ||
                 /^Mint Apply exited [0-9][0-9]?[0-9]? after [0-9][0-9]?[0-9]?[0-9]?s$/ { print; fflush() }
               ' || status=$?
           else
             bash source/tools/round2/scoring/run-container.sh >fixture.log 2>&1 || status=$?
-          fi
-          if [[ ${CYPAT_SCORE_DEBIAN_DECLARED_TCP:-0} == netbios ]]; then
-            grep -E \
-              -e '^debian fixture phase (before|apply|after|netbios-witness-(before|after)|netbios-score-check|netbios-receipt)$' \
-              -e '^NetBIOS firewall witness failed: (initial firewall inactive|final firewall active|unchanged stock nmbd identity|kernel firewall readback)$' \
-              -e '^NetBIOS firewall witness failed: (required HTTP|signed SMB peer|external HTTPS|firewall readback|TCP listener families|stock nmbd identity) \((before|after)\)$' \
-              -e '^(unsupported observed TCP family or port|duplicate observed TCP family and port|missing required IPv4 workload TCP listeners|required TCP listener families changed)$' \
-              -e '^IPv[46] (clean inactive starting filter|active INPUT and OUTPUT defaults|(INPUT|OUTPUT) hook order changed)$' \
-              -e '^IPv[46] (persisted (before|after) rules changed|unexpected persisted input rule addition, loss or reordering|other persisted user rules changed)$' \
-              -e '^IPv[46] (kernel ufw6?-(before|after|user)-(input|output) differs from source|missing configured (input|output) TCP canary)$' \
-              -e '^IPv[46] ufw6?-(before-logging-input|after-logging-input|reject-input|track-input) has unexpected packet verdicts$' \
-              -e '^IPv[46] (NetBIOS skip-to-policy does not drop|missing stock UDP 13[78] policy jump|non-local traffic chain changed)$' \
-              -e '^IPv[46] (logging chain has an unexpected verdict|ufw6?-user-(limit|limit-accept|logging-input) changed)$' \
-              fixture.log || true
           fi
           if [[ -f legacy-status.log ]]; then grep '^legacy-debian:' legacy-status.log | cut -c1-200 || true; fi
           exit "$status"
@@ -198,109 +158,23 @@ jobs:
         if: always() && !cancelled()
         env:
           FREEBSD_STOCK_OUTCOME: ${{ steps.freebsd_stock.outcome }}
-          SCORE_SOURCE_OUTCOME: ${{ steps.score_source.outcome }}
-          LINUX_SCORE_OUTCOME: ${{ steps.linux_score.outcome }}
-          DEBIAN_DECLARED_TCP_OBSERVED: ${{ steps.linux_score.outputs.debian_declared_tcp }}
-          DEBIAN_NETBIOS_SHA256: ${{ steps.linux_score.outputs.debian_netbios_sha256 }}
         shell: bash
         run: |
           set -euo pipefail
           root=${CYPAT_SCORE_ROOT:-$RUNNER_TEMP/cypat-score-unverified}
           mkdir -p "$root"
-          if [[ $CYPAT_SCORE_FIXTURE == ssh-policy && $SCORE_SOURCE_OUTCOME == success ]]; then
-            /usr/bin/python3 -I -B "$root/source/tools/round2/scoring/mint-ssh-policy/receipt.py" finish "$root" \
-              "$QUEUED_SOURCE_SHA256" "$SOURCE_COMMIT" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" \
-              "${LINUX_SCORE_OUTCOME:-}" > "$root/score.json"
-          elif [[ $CYPAT_SCORE_FIXTURE == ssh-policy ]]; then
-            printf '%s\n' '{"os":"mint","variant":"candidate","fixture":"ssh-policy","status":"unverified","fixed":null,"total":null,"penalties":null,"items":[],"penalty_items":[]}' > "$root/score.json"
-          elif [[ $CYPAT_SCORE_FIXTURE == ssh-source && $SCORE_SOURCE_OUTCOME == success ]]; then
-            /usr/bin/python3 -I -B "$root/source/tools/round2/scoring/debian-ssh-source-receipt.py" finish "$root" \
-              "$QUEUED_SOURCE_SHA256" "$SOURCE_COMMIT" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" \
-              "${LINUX_SCORE_OUTCOME:-}" > "$root/score.json"
-          elif [[ $CYPAT_SCORE_FIXTURE == ssh-source ]]; then
-            printf '%s\n' '{"os":"debian12","variant":"candidate","fixture":"ssh-source","status":"unverified","fixed":null,"total":null,"penalties":null,"items":[],"penalty_items":[]}' > "$root/score.json"
-          elif [[ $CYPAT_SCORE_FIXTURE == wireshark-paired && $SCORE_SOURCE_OUTCOME != success ]]; then
-            printf '%s\n' '{"os":"mint","variant":"candidate","fixture":"wireshark-paired","status":"unverified","fixed":null,"total":null,"penalties":null,"items":[],"penalty_items":[]}' > "$root/score.json"
-          elif [[ ( $CYPAT_SCORE_FIXTURE == vsftpd-default || $CYPAT_SCORE_FIXTURE == vsftpd-required ||
-                    $CYPAT_SCORE_FIXTURE == exim-* ) &&
-                  ${SCORE_SOURCE_OUTCOME:-} != success ]]; then
-            printf '{"os":"debian12","variant":"candidate","fixture":"%s","status":"unverified","fixed":null,"total":null,"penalties":null,"items":[],"penalty_items":[]}\n' \
-              "$CYPAT_SCORE_FIXTURE" > "$root/score.json"
-          elif [[ $CYPAT_SCORE_FIXTURE == wireshark-paired ]]; then
-            /usr/bin/python3 -I -B "$root/source/tools/round2/scoring/mint-wireshark-paired/hosted-score.py" finish "$root" \
-              "$QUEUED_SOURCE_SHA256" "$SOURCE_COMMIT" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
-          elif [[ ${CYPAT_SCORE_DEBIAN_DECLARED_TCP:-0} != netbios || ${SCORE_SOURCE_OUTCOME:-} == success ]] &&
-               [[ -f $root/source/tools/round2/scoring/result.py ]]; then
+          if [[ -f $root/source/tools/round2/scoring/result.py ]]; then
             options=()
             if [[ $CYPAT_SCORE_SERVER_IIS_SEED_ONLY == 1 ]]; then options+=(--server-iis-seed-only); fi
-            if [[ $CYPAT_SCORE_OS == server2022 && $CYPAT_SCORE_VARIANT == candidate &&
-                  $CYPAT_SCORE_SERVER_IIS_SEED_ONLY != 1 && ${CYPAT_SCORE_SERVER_README_GROUPS:-0} != 1 &&
-                  ${CYPAT_SCORE_SERVER_MALFORMED:-0} != 1 &&
-                  ( $CYPAT_SCORE_FIXTURE == original || $CYPAT_SCORE_FIXTURE == alternate ) ]]; then
-              options+=(--server-dns-role)
-            fi
-            if [[ ${CYPAT_SCORE_SERVER_VISIBLE_SHARE:-0} == 1 ]]; then options+=(--server-visible-share); fi
             if [[ ${CYPAT_SCORE_DEBIAN_FTP:-0} == 1 ]]; then options+=(--debian-ftp); fi
-            case ${CYPAT_SCORE_DEBIAN_PROFTPD:-0} in
-              1) options+=(--debian-proftpd) ;;
-              runtime) options+=(--debian-proftpd-runtime) ;;
-            esac
-            case ${CYPAT_SCORE_DEBIAN_APT:-0} in
-              1) options+=(--debian-apt) ;;
-              libreoffice) options+=(--debian-apt-libreoffice) ;;
-              kernel) options+=(--debian-apt-kernel) ;;
-              kernel-default) options+=(--debian-apt-kernel-default) ;;
-            esac
+            if [[ ${CYPAT_SCORE_DEBIAN_APT:-0} == 1 ]]; then options+=(--debian-apt); fi
             if [[ -n $CYPAT_SCORE_FIXTURE ]]; then options+=(--fixture "$CYPAT_SCORE_FIXTURE"); fi
-            if [[ $CYPAT_SCORE_FIXTURE == vsftpd-default || $CYPAT_SCORE_FIXTURE == vsftpd-required ]]; then
-              options+=(--debian-vsftpd-default-outcome "${LINUX_SCORE_OUTCOME:-}")
-            fi
             if [[ -n $CYPAT_SCORE_FREEBSD_ROOTFS ]]; then options+=(--freebsd-rootfs "$CYPAT_SCORE_FREEBSD_ROOTFS"); fi
             if [[ $CYPAT_SCORE_OS == freebsd ]]; then options+=(--freebsd-stock-outcome "${FREEBSD_STOCK_OUTCOME:-}"); fi
             python -I -B "$root/source/tools/round2/scoring/result.py" finish "$root" "$CYPAT_SCORE_OS" "$CYPAT_SCORE_VARIANT" "${options[@]}"
-            if [[ $CYPAT_SCORE_FIXTURE == exim-* && ${LINUX_SCORE_OUTCOME:-} != success ]] &&
-                jq -e '.status=="fixture-verified" or .status=="fixture-non-fix"' \
-                  "$root/score.json" >/dev/null; then
-              jq 'del(.exim_required, .exim_firewall, .exim_optional, .exim_optional_baseline) | .status="fixture-incomplete"' \
-                "$root/score.json" > "$root/score-witness.json"
-              mv -T -- "$root/score-witness.json" "$root/score.json"
-            fi
           else
             printf '{"os":"%s","variant":"%s","status":"unverified","fixed":null,"total":null,"penalties":null,"items":[],"penalty_items":[]}\n' \
               "$CYPAT_SCORE_OS" "$CYPAT_SCORE_VARIANT" > "$root/score.json"
-          fi
-          if [[ ${CYPAT_SCORE_DEBIAN_DECLARED_TCP:-0} != 0 ]]; then
-            netbios_receipt=null
-            sidecar="$root/debian-netbios-witness.json"
-            if [[ $CYPAT_SCORE_DEBIAN_DECLARED_TCP == netbios && ${DEBIAN_DECLARED_TCP_OBSERVED:-} == netbios &&
-                  ${SCORE_SOURCE_OUTCOME:-} == success && ${LINUX_SCORE_OUTCOME:-} == success &&
-                  $CYPAT_SCORE_OS == debian12 && $CYPAT_SCORE_VARIANT == candidate && -z $CYPAT_SCORE_FIXTURE &&
-                  ${CYPAT_SCORE_DEBIAN_ROSTER:-0} == 1 && ${CYPAT_SCORE_DEBIAN_MALFORMED:-0} == 1 &&
-                  ${SOURCE_COMMIT:-} =~ ^[a-f0-9]{40}$ && ${QUEUED_SOURCE_SHA256:-} =~ ^[a-f0-9]{64}$ &&
-                  ${GITHUB_RUN_ID:-} =~ ^[1-9][0-9]*$ && ${GITHUB_RUN_ATTEMPT:-} =~ ^[1-9][0-9]*$ &&
-                  ${DEBIAN_NETBIOS_SHA256:-} =~ ^[a-f0-9]{64}$ &&
-                  -f $sidecar && ! -L $sidecar && $(stat -c %s -- "$sidecar") -le 1024 &&
-                  $(sha256sum -- "$sidecar") == "$DEBIAN_NETBIOS_SHA256  $sidecar" ]]; then
-              netbios_receipt=$(jq -ce --arg source "$QUEUED_SOURCE_SHA256" --arg commit "$SOURCE_COMMIT" \
-                --arg action "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" \
-                --slurpfile witness "$sidecar" --slurpfile catalog "$root/source/ci/round2-score-inputs.json" '
-                select(.status=="scored" and (.apply_exit==0 or .apply_exit==1 or .apply_exit==2) and .penalties==0 and
-                  ([.items[]|select(.id=="firewall-enabled")]==[{id:"firewall-enabled",seeded:true,fixed:true}])) |
-                .fixture_input as $input |
-                select(($input|type=="object") and
-                  ([$catalog[0].targets.debian12.candidate[] | select(.id=="candidate") | {sha256,bytes}])==[$input]) |
-                {mode:"netbios",verified:true,before:true,after:true,source_sha256:$source,source_commit:$commit,
-                 action_id:$action,run_attempt:$attempt,fixture_input:$input} |
-                select($witness==[.])' "$root/score.json" 2>/dev/null) || netbios_receipt=null
-            fi
-            jq --arg mode "$CYPAT_SCORE_DEBIAN_DECLARED_TCP" --arg observed "${DEBIAN_DECLARED_TCP_OBSERVED:-}" \
-              --arg outcome "${LINUX_SCORE_OUTCOME:-}" --argjson netbios "$netbios_receipt" '
-              .debian_declared_tcp = (if $mode=="netbios" then $netbios // {mode:$mode,verified:false} else
-                {mode:$mode,verified:(.status=="scored" and $observed==$mode and $outcome=="success")} end) |
-              if .debian_declared_tcp.verified then . else
-                .status="fixture-incomplete" | .fixed=null | .total=null | .penalties=null | .items=[] | .penalty_items=[]
-              end' "$root/score.json" > "$root/score-witness.json"
-            mv -T -- "$root/score-witness.json" "$root/score.json"
           fi
           echo "CYPAT_SCORE_JSON=$root/score.json" >> "$GITHUB_ENV"
       - name: Upload score JSON
@@ -311,73 +185,6 @@ jobs:
           path: ${{ env.CYPAT_SCORE_JSON }}
           if-no-files-found: error
           retention-days: 7
-      - name: Seal Server user rights evidence
-        if: always() && !cancelled() && matrix.server_user_rights == true
-        id: server_user_rights_evidence
-        env:
-          REPORT_CERT_BASE64: 'LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVFekNDQW51Z0F3SUJBZ0lVZE9TMmhZYjRuNkIwTCt3RTZJU25CcENaYVFNd0RRWUpLb1pJaHZjTkFRRUwKQlFBd0dURVhNQlVHQTFVRUF3d09abWw0ZEhWeVpTMXlaWEJ2Y25Rd0hoY05Nall4TURJek1Ea3hNakl3V2hjTgpNell4TURJd01Ea3hNakl3V2pBWk1SY3dGUVlEVlFRRERBNW1hWGgwZFhKbExYSmxjRzl5ZERDQ0FhSXdEUVlKCktvWklodmNOQVFFQkJRQURnZ0dQQURDQ0FZb0NnZ0dCQU12c2YwY2g3QThZMXFWN013Y1lBeHdYbU9YMXVXQ1kKWkltY1BqUUd6dExpS202TVdaSDJmM3lxVTVXNmsvUUZ6SWdBVUlSZWVRMzEwR0xvL0VYQW5MNEFDUmpiK0lEZAozTDhodVpNZHNibTBzUmVwcTVFdVN6SHh1MmhlTU9MUjVpNHNLRktUM3IzWFA5eEI2blJEcTk5ZVBtZlIwMGxvCndmeXF4UnMrWjRJbXVlWVk5YTRMY0hYRm1WT0lMV2trdzk0YkI2SGpLcTVhczBHb21wb2krRVo0TlRlQTlXcFcKcTVmTlZzWmdhK2RCSE51UytLTC91aE9ob3o5a2tDeEZxd0phZnhZd3lBQU5TWThtcnFOUGlyR1I2a0tCRXhMNApaaFBXRFg4VWthWkp5NkpYSVNKZHNzTXVSaDR0OWtwVDd1cW5GbFd5bTRkcGZGQzNaV1RHU29QMGhmRHhVdkdLCjBTVUx1UW1zbHVhdmQxODYwa3lyQTJXT0NuUDZuMjg0dnM0OGUzOTZ6OXpsRkt4NXdyN1dVemxiWVZNODlYdmkKVkh6TDFjcmhHYzk1NFdDbnFNTFczUk8xa2psdE1aMGpYSVhOMS9XMytta3EvbWkwT3hQKzZoN3RpcFcyYzNGbApJUld1RnlVbS9uRWtsTmFhdXlHVGV5N01OcjlsYk8rTHJRSURBUUFCbzFNd1VUQWRCZ05WSFE0RUZnUVU1a3J6CmMrM1NMNmE0VkdBSDRFaUxRK1ZsVGVRd0h3WURWUjBqQkJnd0ZvQVU1a3J6YyszU0w2YTRWR0FINEVpTFErVmwKVGVRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBTkJna3Foa2lHOXcwQkFRc0ZBQU9DQVlFQVl6NFdjcE12Sm1OUwpucHpxL2wwb1VZb1hEREh2TGdJOVczdVI5UVQ5R3hHclE0Z2kxNTFSbnZXeWJNT3o1Y3J5RGZOWXlrOUJTY0tRCkNRNG9wUkNKS29JSUVkSEVhMUJZTlBtbWZLQjNjYUp0ckYrYmdiUks2aFhPTWVONGJ4bzRaYmxCNXR4V1l0WSsKQXNlK3NhNHA1WEtXUE1GTkN5UlJhTGZqVjdKYlM1RE5ma0xTOUZJZjdqVzZaWlcwQnYzTWh2OE11ZGpEYU0rSwoxMjFxTzhNRGQvQXBlcVk3SWJEb25jR214SmpYUUlDcUtoczJVUnRqbE1iUVJMRnZObU0wYWN4R2NkMm9lS3BmCjRTdjR6Slh2V2srdFpXR1d3eGVWRTNDZnJjVHlZMG4zVWs5WWtwbUdqdUpJeU1USExuRlQxQzNmWElBVUJ5RzUKOS9vN3dFaDd5V0pzeGtYa0pRbTNUMU80S1phTm9TbDVzSWNrV0FmWEgrdEdMM2xrSUJnSUdyRUZUQ2t0VXk5bQpwNm10Umxyck9aSXBBY2c3Y0VreWNKWkRTOXZINlJYdHVRSlhLLzZSSUZXMWRkKzRWeEdWM1F4ejJhWkRUTG9IClFjaTFDVmNuU3hvdzJ4TkpGVng0ZlNnZThLbjAzcGJLZzVUMldjWk15WUNva1pNalQyMHUKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo='
-        shell: bash
-        run: |
-          set -euo pipefail
-          umask 077
-          [[ -n ${CYPAT_SCORE_ROOT:-} ]] || exit 0
-          cd "$CYPAT_SCORE_ROOT"
-          exec >server-user-rights-sealing.log 2>&1
-          witness=server-fixture-private/user-rights-witness.json
-          [[ -s $witness && ! -L server-fixture-private && ! -L $witness ]] || exit 0
-          [[ $(stat -c %s -- "$witness") -le 262144 && -f score.json && ! -L score.json ]]
-          score_sha256=$(sha256sum -- score.json)
-          score_sha256=${score_sha256%% *}
-          jq -ecn --arg source "$QUEUED_SOURCE_SHA256" --arg commit "$SOURCE_COMMIT" \
-            --arg action "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" --arg score "$score_sha256" \
-            --slurpfile witness "$witness" --slurpfile input input.json '
-            select(($witness|length)==1 and ($input|length)==1 and
-                   $witness[0].protocol=="cypat-server-user-rights-v1" and
-                   $witness[0].run==$action and $witness[0].attempt==$attempt) |
-            [$input[0].artifacts[] | select(.id=="candidate") | {sha256,bytes}] as $candidates |
-            select(($candidates|length)==1) |
-            {protocol:"cypat-server-user-rights-envelope-v1",source_sha256:$source,source_commit:$commit,
-             action_id:$action,run_attempt:$attempt,fixture_input:$candidates[0],score_sha256:$score,witness:$witness[0]}' \
-            >server-user-rights-envelope.json
-          printf '%s' "$REPORT_CERT_BASE64" | base64 -d >server-user-rights-report.crt
-          openssl cms -encrypt -binary -aes-256-gcm -outform DER -in server-user-rights-envelope.json \
-            -out "$RUNNER_TEMP/server-user-rights.cms" server-user-rights-report.crt
-          printf 'sealed=yes\n' >>"$GITHUB_OUTPUT"
-      - name: Upload encrypted Server user rights evidence
-        if: always() && !cancelled() && steps.server_user_rights_evidence.outputs.sealed == 'yes'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: encrypted-server-user-rights-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/server-user-rights.cms
-          if-no-files-found: error
-          retention-days: 3
-      - name: Seal Debian FTPS runtime evidence
-        if: always() && !cancelled() && matrix.fixture == 'vsftpd-compatible'
-        id: debian_vsftpd_evidence
-        env:
-          REPORT_CERT_BASE64: 'LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVFekNDQW51Z0F3SUJBZ0lVZE9TMmhZYjRuNkIwTCt3RTZJU25CcENaYVFNd0RRWUpLb1pJaHZjTkFRRUwKQlFBd0dURVhNQlVHQTFVRUF3d09abWw0ZEhWeVpTMXlaWEJ2Y25Rd0hoY05Nall4TURJek1Ea3hNakl3V2hjTgpNell4TURJd01Ea3hNakl3V2pBWk1SY3dGUVlEVlFRRERBNW1hWGgwZFhKbExYSmxjRzl5ZERDQ0FhSXdEUVlKCktvWklodmNOQVFFQkJRQURnZ0dQQURDQ0FZb0NnZ0dCQU12c2YwY2g3QThZMXFWN013Y1lBeHdYbU9YMXVXQ1kKWkltY1BqUUd6dExpS202TVdaSDJmM3lxVTVXNmsvUUZ6SWdBVUlSZWVRMzEwR0xvL0VYQW5MNEFDUmpiK0lEZAozTDhodVpNZHNibTBzUmVwcTVFdVN6SHh1MmhlTU9MUjVpNHNLRktUM3IzWFA5eEI2blJEcTk5ZVBtZlIwMGxvCndmeXF4UnMrWjRJbXVlWVk5YTRMY0hYRm1WT0lMV2trdzk0YkI2SGpLcTVhczBHb21wb2krRVo0TlRlQTlXcFcKcTVmTlZzWmdhK2RCSE51UytLTC91aE9ob3o5a2tDeEZxd0phZnhZd3lBQU5TWThtcnFOUGlyR1I2a0tCRXhMNApaaFBXRFg4VWthWkp5NkpYSVNKZHNzTXVSaDR0OWtwVDd1cW5GbFd5bTRkcGZGQzNaV1RHU29QMGhmRHhVdkdLCjBTVUx1UW1zbHVhdmQxODYwa3lyQTJXT0NuUDZuMjg0dnM0OGUzOTZ6OXpsRkt4NXdyN1dVemxiWVZNODlYdmkKVkh6TDFjcmhHYzk1NFdDbnFNTFczUk8xa2psdE1aMGpYSVhOMS9XMytta3EvbWkwT3hQKzZoN3RpcFcyYzNGbApJUld1RnlVbS9uRWtsTmFhdXlHVGV5N01OcjlsYk8rTHJRSURBUUFCbzFNd1VUQWRCZ05WSFE0RUZnUVU1a3J6CmMrM1NMNmE0VkdBSDRFaUxRK1ZsVGVRd0h3WURWUjBqQkJnd0ZvQVU1a3J6YyszU0w2YTRWR0FINEVpTFErVmwKVGVRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBTkJna3Foa2lHOXcwQkFRc0ZBQU9DQVlFQVl6NFdjcE12Sm1OUwpucHpxL2wwb1VZb1hEREh2TGdJOVczdVI5UVQ5R3hHclE0Z2kxNTFSbnZXeWJNT3o1Y3J5RGZOWXlrOUJTY0tRCkNRNG9wUkNKS29JSUVkSEVhMUJZTlBtbWZLQjNjYUp0ckYrYmdiUks2aFhPTWVONGJ4bzRaYmxCNXR4V1l0WSsKQXNlK3NhNHA1WEtXUE1GTkN5UlJhTGZqVjdKYlM1RE5ma0xTOUZJZjdqVzZaWlcwQnYzTWh2OE11ZGpEYU0rSwoxMjFxTzhNRGQvQXBlcVk3SWJEb25jR214SmpYUUlDcUtoczJVUnRqbE1iUVJMRnZObU0wYWN4R2NkMm9lS3BmCjRTdjR6Slh2V2srdFpXR1d3eGVWRTNDZnJjVHlZMG4zVWs5WWtwbUdqdUpJeU1USExuRlQxQzNmWElBVUJ5RzUKOS9vN3dFaDd5V0pzeGtYa0pRbTNUMU80S1phTm9TbDVzSWNrV0FmWEgrdEdMM2xrSUJnSUdyRUZUQ2t0VXk5bQpwNm10Umxyck9aSXBBY2c3Y0VreWNKWkRTOXZINlJYdHVRSlhLLzZSSUZXMWRkKzRWeEdWM1F4ejJhWkRUTG9IClFjaTFDVmNuU3hvdzJ4TkpGVng0ZlNnZThLbjAzcGJLZzVUMldjWk15WUNva1pNalQyMHUKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo='
-        shell: bash
-        run: |
-          set -euo pipefail
-          umask 077
-          [[ -n ${CYPAT_SCORE_ROOT:-} ]] || exit 0
-          bundle=$CYPAT_SCORE_ROOT/debian-vsftpd-compatible/evidence.tar.gz
-          [[ -f $bundle && ! -L $bundle ]] || exit 0
-          size=$(stat -c %s -- "$bundle")
-          [[ $size -gt 0 && $size -le 17825792 ]]
-          cert=$CYPAT_SCORE_ROOT/debian-vsftpd-report.crt
-          printf '%s' "$REPORT_CERT_BASE64" | base64 -d > "$cert"
-          openssl cms -encrypt -binary -aes-256-gcm -outform DER -in "$bundle" \
-            -out "$RUNNER_TEMP/vsftpd-evidence.cms" "$cert"
-          printf '%s\n' 'sealed=yes' >> "$GITHUB_OUTPUT"
-      - name: Upload encrypted Debian FTPS evidence
-        if: always() && !cancelled() && steps.debian_vsftpd_evidence.outputs.sealed == 'yes'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: encrypted-debian-vsftpd-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/vsftpd-evidence.cms
-          if-no-files-found: error
-          retention-days: 3
       - name: Seal Debian failure diagnostics
         if: always() && !cancelled() && matrix.os == 'debian12' && matrix.variant == 'candidate'
         id: debian_diagnostics
@@ -434,68 +241,5 @@ jobs:
         with:
           name: encrypted-mint-updates-${{ github.run_attempt }}
           path: ${{ runner.temp }}/mint-updates.cms
-          if-no-files-found: error
-          retention-days: 3
-      - name: Seal the Mint SSH diagnostic reason
-        if: always() && !cancelled() && matrix.fixture == 'ssh-policy'
-        id: mint_ssh_diagnostics
-        env:
-          REPORT_CERT_BASE64: 'LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVFekNDQW51Z0F3SUJBZ0lVZE9TMmhZYjRuNkIwTCt3RTZJU25CcENaYVFNd0RRWUpLb1pJaHZjTkFRRUwKQlFBd0dURVhNQlVHQTFVRUF3d09abWw0ZEhWeVpTMXlaWEJ2Y25Rd0hoY05Nall4TURJek1Ea3hNakl3V2hjTgpNell4TURJd01Ea3hNakl3V2pBWk1SY3dGUVlEVlFRRERBNW1hWGgwZFhKbExYSmxjRzl5ZERDQ0FhSXdEUVlKCktvWklodmNOQVFFQkJRQURnZ0dQQURDQ0FZb0NnZ0dCQU12c2YwY2g3QThZMXFWN013Y1lBeHdYbU9YMXVXQ1kKWkltY1BqUUd6dExpS202TVdaSDJmM3lxVTVXNmsvUUZ6SWdBVUlSZWVRMzEwR0xvL0VYQW5MNEFDUmpiK0lEZAozTDhodVpNZHNibTBzUmVwcTVFdVN6SHh1MmhlTU9MUjVpNHNLRktUM3IzWFA5eEI2blJEcTk5ZVBtZlIwMGxvCndmeXF4UnMrWjRJbXVlWVk5YTRMY0hYRm1WT0lMV2trdzk0YkI2SGpLcTVhczBHb21wb2krRVo0TlRlQTlXcFcKcTVmTlZzWmdhK2RCSE51UytLTC91aE9ob3o5a2tDeEZxd0phZnhZd3lBQU5TWThtcnFOUGlyR1I2a0tCRXhMNApaaFBXRFg4VWthWkp5NkpYSVNKZHNzTXVSaDR0OWtwVDd1cW5GbFd5bTRkcGZGQzNaV1RHU29QMGhmRHhVdkdLCjBTVUx1UW1zbHVhdmQxODYwa3lyQTJXT0NuUDZuMjg0dnM0OGUzOTZ6OXpsRkt4NXdyN1dVemxiWVZNODlYdmkKVkh6TDFjcmhHYzk1NFdDbnFNTFczUk8xa2psdE1aMGpYSVhOMS9XMytta3EvbWkwT3hQKzZoN3RpcFcyYzNGbApJUld1RnlVbS9uRWtsTmFhdXlHVGV5N01OcjlsYk8rTHJRSURBUUFCbzFNd1VUQWRCZ05WSFE0RUZnUVU1a3J6CmMrM1NMNmE0VkdBSDRFaUxRK1ZsVGVRd0h3WURWUjBqQkJnd0ZvQVU1a3J6YyszU0w2YTRWR0FINEVpTFErVmwKVGVRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBTkJna3Foa2lHOXcwQkFRc0ZBQU9DQVlFQVl6NFdjcE12Sm1OUwpucHpxL2wwb1VZb1hEREh2TGdJOVczdVI5UVQ5R3hHclE0Z2kxNTFSbnZXeWJNT3o1Y3J5RGZOWXlrOUJTY0tRCkNRNG9wUkNKS29JSUVkSEVhMUJZTlBtbWZLQjNjYUp0ckYrYmdiUks2aFhPTWVONGJ4bzRaYmxCNXR4V1l0WSsKQXNlK3NhNHA1WEtXUE1GTkN5UlJhTGZqVjdKYlM1RE5ma0xTOUZJZjdqVzZaWlcwQnYzTWh2OE11ZGpEYU0rSwoxMjFxTzhNRGQvQXBlcVk3SWJEb25jR214SmpYUUlDcUtoczJVUnRqbE1iUVJMRnZObU0wYWN4R2NkMm9lS3BmCjRTdjR6Slh2V2srdFpXR1d3eGVWRTNDZnJjVHlZMG4zVWs5WWtwbUdqdUpJeU1USExuRlQxQzNmWElBVUJ5RzUKOS9vN3dFaDd5V0pzeGtYa0pRbTNUMU80S1phTm9TbDVzSWNrV0FmWEgrdEdMM2xrSUJnSUdyRUZUQ2t0VXk5bQpwNm10Umxyck9aSXBBY2c3Y0VreWNKWkRTOXZINlJYdHVRSlhLLzZSSUZXMWRkKzRWeEdWM1F4ejJhWkRUTG9IClFjaTFDVmNuU3hvdzJ4TkpGVng0ZlNnZThLbjAzcGJLZzVUMldjWk15WUNva1pNalQyMHUKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo='
-        shell: bash
-        run: |
-          set -euo pipefail
-          umask 077
-          [[ -n ${CYPAT_SCORE_ROOT:-} ]] || exit 0
-          cd "$CYPAT_SCORE_ROOT"
-          reason=mint-ssh-policy-component-private.json
-          [[ -s $reason && ! -L $reason && $(stat -c %s -- "$reason") -le 4096 ]] || exit 0
-          exec >mint-ssh-diagnostic-sealing.log 2>&1
-          printf '%s' "$REPORT_CERT_BASE64" | base64 -d >mint-ssh-diagnostic-report.crt
-          jq -ne --arg source "$QUEUED_SOURCE_SHA256" --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" \
-            --slurpfile data "$reason" --slurpfile score score.json '
-            select(($data|length)==1 and ($score|length)==1 and
-              ($score[0].fixture_phase=="guest-component" or $score[0].status=="scored" or
-                (($score[0].fixture_phase // "") | startswith("seed-"))) and
-              ($data[0] | keys==["artifact","reason"] and .artifact==$score[0].fixture_input.sha256 and
-                (.reason | type=="string" and length>=1 and length<=768))) |
-            {source_sha256:$source,action_id:$run,run_attempt:$attempt,diagnostics:$data[0]}' >mint-ssh-diagnostic-report.json
-          openssl cms -encrypt -binary -aes-256-gcm -outform DER -in mint-ssh-diagnostic-report.json \
-            -out "$RUNNER_TEMP/mint-ssh-diagnostics.cms" mint-ssh-diagnostic-report.crt
-          printf 'sealed=yes\n' >>"$GITHUB_OUTPUT"
-      - name: Upload the encrypted Mint SSH diagnostic reason
-        if: always() && !cancelled() && steps.mint_ssh_diagnostics.outputs.sealed == 'yes'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: encrypted-mint-ssh-diagnostics-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/mint-ssh-diagnostics.cms
-          if-no-files-found: error
-          retention-days: 3
-      - name: Seal Mint malformed source-routing readback
-        if: always() && !cancelled() && matrix.os == 'mint' && matrix.mint_malformed == true && matrix.variant == 'candidate'
-        id: mint_source_route
-        env:
-          REPORT_CERT_BASE64: 'LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVFekNDQW51Z0F3SUJBZ0lVZE9TMmhZYjRuNkIwTCt3RTZJU25CcENaYVFNd0RRWUpLb1pJaHZjTkFRRUwKQlFBd0dURVhNQlVHQTFVRUF3d09abWw0ZEhWeVpTMXlaWEJ2Y25Rd0hoY05Nall4TURJek1Ea3hNakl3V2hjTgpNell4TURJd01Ea3hNakl3V2pBWk1SY3dGUVlEVlFRRERBNW1hWGgwZFhKbExYSmxjRzl5ZERDQ0FhSXdEUVlKCktvWklodmNOQVFFQkJRQURnZ0dQQURDQ0FZb0NnZ0dCQU12c2YwY2g3QThZMXFWN013Y1lBeHdYbU9YMXVXQ1kKWkltY1BqUUd6dExpS202TVdaSDJmM3lxVTVXNmsvUUZ6SWdBVUlSZWVRMzEwR0xvL0VYQW5MNEFDUmpiK0lEZAozTDhodVpNZHNibTBzUmVwcTVFdVN6SHh1MmhlTU9MUjVpNHNLRktUM3IzWFA5eEI2blJEcTk5ZVBtZlIwMGxvCndmeXF4UnMrWjRJbXVlWVk5YTRMY0hYRm1WT0lMV2trdzk0YkI2SGpLcTVhczBHb21wb2krRVo0TlRlQTlXcFcKcTVmTlZzWmdhK2RCSE51UytLTC91aE9ob3o5a2tDeEZxd0phZnhZd3lBQU5TWThtcnFOUGlyR1I2a0tCRXhMNApaaFBXRFg4VWthWkp5NkpYSVNKZHNzTXVSaDR0OWtwVDd1cW5GbFd5bTRkcGZGQzNaV1RHU29QMGhmRHhVdkdLCjBTVUx1UW1zbHVhdmQxODYwa3lyQTJXT0NuUDZuMjg0dnM0OGUzOTZ6OXpsRkt4NXdyN1dVemxiWVZNODlYdmkKVkh6TDFjcmhHYzk1NFdDbnFNTFczUk8xa2psdE1aMGpYSVhOMS9XMytta3EvbWkwT3hQKzZoN3RpcFcyYzNGbApJUld1RnlVbS9uRWtsTmFhdXlHVGV5N01OcjlsYk8rTHJRSURBUUFCbzFNd1VUQWRCZ05WSFE0RUZnUVU1a3J6CmMrM1NMNmE0VkdBSDRFaUxRK1ZsVGVRd0h3WURWUjBqQkJnd0ZvQVU1a3J6YyszU0w2YTRWR0FINEVpTFErVmwKVGVRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBTkJna3Foa2lHOXcwQkFRc0ZBQU9DQVlFQVl6NFdjcE12Sm1OUwpucHpxL2wwb1VZb1hEREh2TGdJOVczdVI5UVQ5R3hHclE0Z2kxNTFSbnZXeWJNT3o1Y3J5RGZOWXlrOUJTY0tRCkNRNG9wUkNKS29JSUVkSEVhMUJZTlBtbWZLQjNjYUp0ckYrYmdiUks2aFhPTWVONGJ4bzRaYmxCNXR4V1l0WSsKQXNlK3NhNHA1WEtXUE1GTkN5UlJhTGZqVjdKYlM1RE5ma0xTOUZJZjdqVzZaWlcwQnYzTWh2OE11ZGpEYU0rSwoxMjFxTzhNRGQvQXBlcVk3SWJEb25jR214SmpYUUlDcUtoczJVUnRqbE1iUVJMRnZObU0wYWN4R2NkMm9lS3BmCjRTdjR6Slh2V2srdFpXR1d3eGVWRTNDZnJjVHlZMG4zVWs5WWtwbUdqdUpJeU1USExuRlQxQzNmWElBVUJ5RzUKOS9vN3dFaDd5V0pzeGtYa0pRbTNUMU80S1phTm9TbDVzSWNrV0FmWEgrdEdMM2xrSUJnSUdyRUZUQ2t0VXk5bQpwNm10Umxyck9aSXBBY2c3Y0VreWNKWkRTOXZINlJYdHVRSlhLLzZSSUZXMWRkKzRWeEdWM1F4ejJhWkRUTG9IClFjaTFDVmNuU3hvdzJ4TkpGVng0ZlNnZThLbjAzcGJLZzVUMldjWk15WUNva1pNalQyMHUKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo='
-        shell: bash
-        run: |
-          set -euo pipefail
-          umask 077
-          [[ -n ${CYPAT_SCORE_ROOT:-} ]] || exit 0
-          cd "$CYPAT_SCORE_ROOT"
-          exec >mint-source-route-sealing.log 2>&1
-          if ! python3 -I -B source/tools/round2/scoring/result.py mint-source-route-receipt "$PWD" \
-              >mint-source-route-receipt.json; then exit 0; fi
-          printf '%s' "$REPORT_CERT_BASE64" | base64 -d >mint-source-route-report.crt
-          jq -n --arg source "$QUEUED_SOURCE_SHA256" --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" \
-            --slurpfile diagnostics mint-source-route-receipt.json \
-            '{source_sha256:$source,action_id:$run,run_attempt:$attempt,diagnostics:$diagnostics[0]}' >mint-source-route-report.json
-          openssl cms -encrypt -binary -aes-256-gcm -outform DER -in mint-source-route-report.json \
-            -out "$RUNNER_TEMP/mint-source-route.cms" mint-source-route-report.crt
-          printf 'sealed=yes\n' >>"$GITHUB_OUTPUT"
-      - name: Upload encrypted Mint malformed source-routing readback
-        if: always() && !cancelled() && steps.mint_source_route.outputs.sealed == 'yes'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: encrypted-mint-source-route-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/mint-source-route.cms
           if-no-files-found: error
           retention-days: 3
