@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: Hosted Mint alternate U07 fixture only round2-score-mint-u07-seed 20261206T190003Z-cb757d32f611
+run-name: Mint legacy alternate README roster round2-score-rosters 20261206T190406Z-cea9c5e86fff
 on:
   push:
     branches: [automation]
@@ -9,17 +9,17 @@ permissions:
   actions: read
 jobs:
   score_harness:
-    name: ${{ matrix.debian_apt && 'Verify Debian authenticated package maintenance' || matrix.server_iis_seed_only && 'Verify Server alternate IIS fixture' || matrix.mint_u07_seed_only && 'Verify Mint alternate U07 fixture' || format('Score {0} {1}{2}', matrix.os, matrix.variant, matrix.fixture && format(' ({0})', matrix.fixture) || '') }}
+    name: ${{ matrix.debian_apt && 'Verify Debian authenticated package maintenance' || matrix.server_iis_seed_only && 'Verify Server alternate IIS fixture' || format('Score {0} {1}{2}', matrix.os, matrix.variant, matrix.fixture && format(' ({0})', matrix.fixture) || '') }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: ${{ matrix.minutes }}
     strategy:
       fail-fast: false
       matrix:
-        include: [{"os":"mint","variant":"candidate","runner":"ubuntu-22.04","seconds":780,"minutes":18,"fixture":"","artifact_key":"mint-candidate","mint_witness":true,"mint_reviewed":false,"mint_roster":true,"mint_u07_seed_only":true,"debian_roster":false,"debian_malformed":false,"debian_ftp":false,"debian_apt":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
+        include: [{"os":"mint","variant":"candidate","fixture":"alternate","runner":"ubuntu-22.04","seconds":1800,"minutes":55,"artifact_key":"mint-candidate-alternate","mint_witness":true,"mint_reviewed":false,"mint_roster":true,"debian_roster":false,"debian_malformed":false,"debian_ftp":false,"debian_apt":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: 'f5371d81c58ea8b2866f68def579e482790f91cd'
-      QUEUED_SOURCE_SHA256: 'fad55b177dca67953fb8447014fabc273a65daabdd9733bda23364f65aa7dff3'
+      SOURCE_COMMIT: 'cf9b226a3739bd48143f5cb940003a3c7f6f15b0'
+      QUEUED_SOURCE_SHA256: 'aced700c50aad461626de5574952909e4e08cc8c8d2b8e666c71375aa37dfd15'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
@@ -32,7 +32,6 @@ jobs:
       CYPAT_SCORE_SERVER_IIS_SEED_ONLY: ${{ matrix.server_iis_seed_only && '1' || '0' }}
       CYPAT_SCORE_MINT_WITNESS: ${{ matrix.mint_witness && '1' || '0' }}
       CYPAT_SCORE_MINT_ROSTER: ${{ matrix.mint_roster && '1' || '0' }}
-      CYPAT_SCORE_MINT_U07_SEED_ONLY: ${{ matrix.mint_u07_seed_only && '1' || '0' }}
       CYPAT_SCORE_MINT_REVIEWED: ${{ matrix.mint_reviewed && '1' || '0' }}
       CYPAT_SCORE_FREEBSD_QUARANTINE: ${{ (matrix.freebsd_quarantine == 'conffiles' || matrix.freebsd_quarantine == 'conffile-metadata' || matrix.freebsd_quarantine == 'acl-observation') && matrix.freebsd_quarantine || (matrix.freebsd_quarantine && '1' || '0') }}
       CYPAT_SCORE_FREEBSD_ROSTER: ${{ matrix.freebsd_roster && '1' || '0' }}
@@ -43,7 +42,6 @@ jobs:
       CYPAT_SCORE_FIXTURE: ${{ matrix.fixture }}
     steps:
       - name: Check out the pinned private source
-        id: score_source
         env:
           SOURCE_KEY: ${{ secrets.FIXTURE_SOURCE_KEY }}
         shell: bash
@@ -78,7 +76,7 @@ jobs:
           test "$(cat source/CI-SOURCE.sha256)" = "$QUEUED_SOURCE_SHA256"
           (cd source; sha256sum --quiet --strict -c CI-SOURCE.SHA256SUMS)
       - name: Verify the exact encrypted artifact
-        if: matrix.server_iis_seed_only == false && matrix.mint_u07_seed_only == false
+        if: matrix.server_iis_seed_only == false
         timeout-minutes: 8
         env:
           FIXTURE_INPUT_KEY: ${{ secrets.FIXTURE_INPUT_KEY }}
@@ -90,18 +88,8 @@ jobs:
           phase=baseline
           if [[ $CYPAT_SCORE_VARIANT == candidate ]]; then phase=candidate; fi
           python -I -B source/tools/round2/scoring/fetch-input "$CYPAT_SCORE_OS" "$phase" inputs --id "$CYPAT_SCORE_VARIANT" >input.json 2>input.log
-      - name: Verify alternate Mint U07 seeding
-        id: mint_u07_seed
-        if: matrix.mint_u07_seed_only
-        timeout-minutes: 14
-        shell: bash
-        run: |
-          cd "$CYPAT_SCORE_ROOT"
-          umask 077
-          timeout --kill-after=15s "$CYPAT_SCORE_SECONDS" \
-            bash source/tools/round2/scoring/run-container.sh >fixture.log 2>&1
       - name: Seed and score inside the Linux systemd container
-        if: matrix.os == 'debian12' || (matrix.os == 'mint' && matrix.mint_u07_seed_only == false)
+        if: matrix.os == 'debian12' || matrix.os == 'mint'
         shell: bash
         run: |
           cd "$CYPAT_SCORE_ROOT"
@@ -170,21 +158,12 @@ jobs:
         if: always() && !cancelled()
         env:
           FREEBSD_STOCK_OUTCOME: ${{ steps.freebsd_stock.outcome }}
-          SCORE_SOURCE_OUTCOME: ${{ steps.score_source.outcome }}
-          MINT_U07_SEED_OUTCOME: ${{ steps.mint_u07_seed.outcome }}
         shell: bash
         run: |
           set -euo pipefail
           root=${CYPAT_SCORE_ROOT:-$RUNNER_TEMP/cypat-score-unverified}
           mkdir -p "$root"
-          if [[ $CYPAT_SCORE_MINT_U07_SEED_ONLY == 1 ]]; then
-            if [[ $SCORE_SOURCE_OUTCOME == success ]]; then
-              python -I -B "$root/source/tools/round2/scoring/result.py" finish "$root" mint candidate \
-                --mint-u07-seed-outcome "${MINT_U07_SEED_OUTCOME:-skipped}"
-            else
-              printf '%s\n' '{"os":"mint","variant":"candidate","mode":"u07-seed-only","status":"fixture-incomplete","fixture_phase":"source-checkout","fixed":null,"total":null,"penalties":null,"items":[],"penalty_items":[]}' > "$root/score.json"
-            fi
-          elif [[ -f $root/source/tools/round2/scoring/result.py ]]; then
+          if [[ -f $root/source/tools/round2/scoring/result.py ]]; then
             options=()
             if [[ $CYPAT_SCORE_SERVER_IIS_SEED_ONLY == 1 ]]; then options+=(--server-iis-seed-only); fi
             if [[ ${CYPAT_SCORE_DEBIAN_FTP:-0} == 1 ]]; then options+=(--debian-ftp); fi
@@ -236,7 +215,7 @@ jobs:
           if-no-files-found: error
           retention-days: 3
       - name: Seal Mint update diagnostics
-        if: always() && !cancelled() && matrix.os == 'mint' && matrix.mint_roster == true && matrix.variant == 'candidate' && matrix.mint_u07_seed_only == false
+        if: always() && !cancelled() && matrix.os == 'mint' && matrix.mint_roster == true && matrix.variant == 'candidate'
         id: mint_updates
         env:
           REPORT_CERT_BASE64: 'LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVFekNDQW51Z0F3SUJBZ0lVZE9TMmhZYjRuNkIwTCt3RTZJU25CcENaYVFNd0RRWUpLb1pJaHZjTkFRRUwKQlFBd0dURVhNQlVHQTFVRUF3d09abWw0ZEhWeVpTMXlaWEJ2Y25Rd0hoY05Nall4TURJek1Ea3hNakl3V2hjTgpNell4TURJd01Ea3hNakl3V2pBWk1SY3dGUVlEVlFRRERBNW1hWGgwZFhKbExYSmxjRzl5ZERDQ0FhSXdEUVlKCktvWklodmNOQVFFQkJRQURnZ0dQQURDQ0FZb0NnZ0dCQU12c2YwY2g3QThZMXFWN013Y1lBeHdYbU9YMXVXQ1kKWkltY1BqUUd6dExpS202TVdaSDJmM3lxVTVXNmsvUUZ6SWdBVUlSZWVRMzEwR0xvL0VYQW5MNEFDUmpiK0lEZAozTDhodVpNZHNibTBzUmVwcTVFdVN6SHh1MmhlTU9MUjVpNHNLRktUM3IzWFA5eEI2blJEcTk5ZVBtZlIwMGxvCndmeXF4UnMrWjRJbXVlWVk5YTRMY0hYRm1WT0lMV2trdzk0YkI2SGpLcTVhczBHb21wb2krRVo0TlRlQTlXcFcKcTVmTlZzWmdhK2RCSE51UytLTC91aE9ob3o5a2tDeEZxd0phZnhZd3lBQU5TWThtcnFOUGlyR1I2a0tCRXhMNApaaFBXRFg4VWthWkp5NkpYSVNKZHNzTXVSaDR0OWtwVDd1cW5GbFd5bTRkcGZGQzNaV1RHU29QMGhmRHhVdkdLCjBTVUx1UW1zbHVhdmQxODYwa3lyQTJXT0NuUDZuMjg0dnM0OGUzOTZ6OXpsRkt4NXdyN1dVemxiWVZNODlYdmkKVkh6TDFjcmhHYzk1NFdDbnFNTFczUk8xa2psdE1aMGpYSVhOMS9XMytta3EvbWkwT3hQKzZoN3RpcFcyYzNGbApJUld1RnlVbS9uRWtsTmFhdXlHVGV5N01OcjlsYk8rTHJRSURBUUFCbzFNd1VUQWRCZ05WSFE0RUZnUVU1a3J6CmMrM1NMNmE0VkdBSDRFaUxRK1ZsVGVRd0h3WURWUjBqQkJnd0ZvQVU1a3J6YyszU0w2YTRWR0FINEVpTFErVmwKVGVRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBTkJna3Foa2lHOXcwQkFRc0ZBQU9DQVlFQVl6NFdjcE12Sm1OUwpucHpxL2wwb1VZb1hEREh2TGdJOVczdVI5UVQ5R3hHclE0Z2kxNTFSbnZXeWJNT3o1Y3J5RGZOWXlrOUJTY0tRCkNRNG9wUkNKS29JSUVkSEVhMUJZTlBtbWZLQjNjYUp0ckYrYmdiUks2aFhPTWVONGJ4bzRaYmxCNXR4V1l0WSsKQXNlK3NhNHA1WEtXUE1GTkN5UlJhTGZqVjdKYlM1RE5ma0xTOUZJZjdqVzZaWlcwQnYzTWh2OE11ZGpEYU0rSwoxMjFxTzhNRGQvQXBlcVk3SWJEb25jR214SmpYUUlDcUtoczJVUnRqbE1iUVJMRnZObU0wYWN4R2NkMm9lS3BmCjRTdjR6Slh2V2srdFpXR1d3eGVWRTNDZnJjVHlZMG4zVWs5WWtwbUdqdUpJeU1USExuRlQxQzNmWElBVUJ5RzUKOS9vN3dFaDd5V0pzeGtYa0pRbTNUMU80S1phTm9TbDVzSWNrV0FmWEgrdEdMM2xrSUJnSUdyRUZUQ2t0VXk5bQpwNm10Umxyck9aSXBBY2c3Y0VreWNKWkRTOXZINlJYdHVRSlhLLzZSSUZXMWRkKzRWeEdWM1F4ejJhWkRUTG9IClFjaTFDVmNuU3hvdzJ4TkpGVng0ZlNnZThLbjAzcGJLZzVUMldjWk15WUNva1pNalQyMHUKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo='
