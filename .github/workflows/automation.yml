@@ -1,88 +1,324 @@
-name: Private fixture check
-run-name: Private fixture 20261206T215451Z-f40a131f6879
+name: Automated checks
+run-name: Round2 Server 2022 compile and private export round2-server-build 20261206T222451Z-c48b52cf4846
 on:
   push:
     branches: [automation]
     paths: [.github/workflows/automation.yml]
 permissions:
   contents: read
-  actions: read
 jobs:
-  private_fixture:
-    name: Verify private fixture
-    if: github.repository == 'Irvinwop/lean-mathlib-bundle' && github.run_attempt == '1'
+  checks:
+    name: ${{ matrix.name }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 55
+    outputs:
+      round2_input_sha256: ${{ steps.round2_input.outputs.sha256 }}
+    timeout-minutes: ${{ matrix.timeout }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"bundle_scope":"","stock_bootstrap":false,"apply_first":false,"windows_parent_cache":"","lane":"round2-server-build","target":"round2-server-build","name":"Server 2022 compile and export (no guest)","artifact":"encrypted-report","native":true,"return_bundle":false,"timeout":25}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: 'dc75ec5878196ae8f34f5049033456cdd617d852'
-      QUEUED_SOURCE_SHA256: '2114664d2fbb74b136ef61686119033beb08f3e6ae872963b2beb09a3d5f8089'
+      SOURCE_COMMIT: '5337e21a59f5b0f961cca895da8af964dce25155'
+      TARGET: '${{ matrix.target }}'
+      REPORT_CERT_BASE64: 'LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVFekNDQW51Z0F3SUJBZ0lVZE9TMmhZYjRuNkIwTCt3RTZJU25CcENaYVFNd0RRWUpLb1pJaHZjTkFRRUwKQlFBd0dURVhNQlVHQTFVRUF3d09abWw0ZEhWeVpTMXlaWEJ2Y25Rd0hoY05Nall4TURJek1Ea3hNakl3V2hjTgpNell4TURJd01Ea3hNakl3V2pBWk1SY3dGUVlEVlFRRERBNW1hWGgwZFhKbExYSmxjRzl5ZERDQ0FhSXdEUVlKCktvWklodmNOQVFFQkJRQURnZ0dQQURDQ0FZb0NnZ0dCQU12c2YwY2g3QThZMXFWN013Y1lBeHdYbU9YMXVXQ1kKWkltY1BqUUd6dExpS202TVdaSDJmM3lxVTVXNmsvUUZ6SWdBVUlSZWVRMzEwR0xvL0VYQW5MNEFDUmpiK0lEZAozTDhodVpNZHNibTBzUmVwcTVFdVN6SHh1MmhlTU9MUjVpNHNLRktUM3IzWFA5eEI2blJEcTk5ZVBtZlIwMGxvCndmeXF4UnMrWjRJbXVlWVk5YTRMY0hYRm1WT0lMV2trdzk0YkI2SGpLcTVhczBHb21wb2krRVo0TlRlQTlXcFcKcTVmTlZzWmdhK2RCSE51UytLTC91aE9ob3o5a2tDeEZxd0phZnhZd3lBQU5TWThtcnFOUGlyR1I2a0tCRXhMNApaaFBXRFg4VWthWkp5NkpYSVNKZHNzTXVSaDR0OWtwVDd1cW5GbFd5bTRkcGZGQzNaV1RHU29QMGhmRHhVdkdLCjBTVUx1UW1zbHVhdmQxODYwa3lyQTJXT0NuUDZuMjg0dnM0OGUzOTZ6OXpsRkt4NXdyN1dVemxiWVZNODlYdmkKVkh6TDFjcmhHYzk1NFdDbnFNTFczUk8xa2psdE1aMGpYSVhOMS9XMytta3EvbWkwT3hQKzZoN3RpcFcyYzNGbApJUld1RnlVbS9uRWtsTmFhdXlHVGV5N01OcjlsYk8rTHJRSURBUUFCbzFNd1VUQWRCZ05WSFE0RUZnUVU1a3J6CmMrM1NMNmE0VkdBSDRFaUxRK1ZsVGVRd0h3WURWUjBqQkJnd0ZvQVU1a3J6YyszU0w2YTRWR0FINEVpTFErVmwKVGVRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBTkJna3Foa2lHOXcwQkFRc0ZBQU9DQVlFQVl6NFdjcE12Sm1OUwpucHpxL2wwb1VZb1hEREh2TGdJOVczdVI5UVQ5R3hHclE0Z2kxNTFSbnZXeWJNT3o1Y3J5RGZOWXlrOUJTY0tRCkNRNG9wUkNKS29JSUVkSEVhMUJZTlBtbWZLQjNjYUp0ckYrYmdiUks2aFhPTWVONGJ4bzRaYmxCNXR4V1l0WSsKQXNlK3NhNHA1WEtXUE1GTkN5UlJhTGZqVjdKYlM1RE5ma0xTOUZJZjdqVzZaWlcwQnYzTWh2OE11ZGpEYU0rSwoxMjFxTzhNRGQvQXBlcVk3SWJEb25jR214SmpYUUlDcUtoczJVUnRqbE1iUVJMRnZObU0wYWN4R2NkMm9lS3BmCjRTdjR6Slh2V2srdFpXR1d3eGVWRTNDZnJjVHlZMG4zVWs5WWtwbUdqdUpJeU1USExuRlQxQzNmWElBVUJ5RzUKOS9vN3dFaDd5V0pzeGtYa0pRbTNUMU80S1phTm9TbDVzSWNrV0FmWEgrdEdMM2xrSUJnSUdyRUZUQ2t0VXk5bQpwNm10Umxyck9aSXBBY2c3Y0VreWNKWkRTOXZINlJYdHVRSlhLLzZSSUZXMWRkKzRWeEdWM1F4ejJhWkRUTG9IClFjaTFDVmNuU3hvdzJ4TkpGVng0ZlNnZThLbjAzcGJLZzVUMldjWk15WUNva1pNalQyMHUKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo='
+      FIXTURE_CERT_BASE64: 'LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVFVENDQW5tZ0F3SUJBZ0lVWXB3MksyOXRUdDQ5cHgxUWY0MlFHZ0ttbC93d0RRWUpLb1pJaHZjTkFRRUwKQlFBd0dERVdNQlFHQTFVRUF3d05abWw0ZEhWeVpTMXBibkIxZERBZUZ3MHlOakV3TWpRd05UUTBNVFphRncwegpOakV3TWpFd05UUTBNVFphTUJneEZqQVVCZ05WQkFNTURXWnBlSFIxY21VdGFXNXdkWFF3Z2dHaU1BMEdDU3FHClNJYjNEUUVCQVFVQUE0SUJqd0F3Z2dHS0FvSUJnUUR2Ny8vQVNoa0VoY2lKSi9nQkU5UmVqdUJrSTZMOTFOSSsKckl1NDcwSnRkdUtqZ0o0M0t5ZW04YTN2cUd6cW9ob3Zac1oycWc5aWFwUU1NUllRVmdVNnVFQXJSQWpjMHdVdgpZNVRkckZSTTFmS2pibUdmallkaHY1d0x2OVNOcm9LdXg4THg5VFRVczNVQytlamhpZkpqaWVpY09jOElac0N6ClVNbWJ3dzdPai9wVXdUb25HazRXZ1BvSTFZZkVXNjExOHFsbk1Fa0Z5c1AxRk85ak4rWjJFYVhmUkJ1a0NMdEUKY1lMQ2VHaXdqQVVLUjBwZTkvN3VvcUNKUy9sTnIwbzlGZE40QnI1QVEzNkQvbHhOdWYzeHBtcHNpajkrRTJTVQpjRUxyeHFGQnNKa0FSYUdEdlgzVno0cy9Ec1VZanBJOTllRzVqWUJlQ2FmR0s2UGJUb2tRbk5ya1hlOHE0TU5rCjJEN0tKQ2xkL215VENWekhNUjQ4OW9lNG9KK2RaZXdZTjl2UjI0eXVEaUlKWE53RUpLdnhUQjZNVWgrTEx5WEwKTm5DM1QrajRwSS9GZHpSRHZUREpzSEFmeDhHV3BMVDNmZFJSWSs2VXQ2VW5rN1o2OVN3dWpwYzVEWUVZaGxwUgo3OEtQK1gvTXR2Rm5wNDNVay81RUdnV01JSTBla0JFQ0F3RUFBYU5UTUZFd0hRWURWUjBPQkJZRUZHUVpPQzJNCk9XaTNFQmU4N3ZGYk9ZdE0wUVVnTUI4R0ExVWRJd1FZTUJhQUZHUVpPQzJNT1dpM0VCZTg3dkZiT1l0TTBRVWcKTUE4R0ExVWRFd0VCL3dRRk1BTUJBZjh3RFFZSktvWklodmNOQVFFTEJRQURnZ0dCQUJFNjZJUURtNThacFhQbQpQSmRPbzZLQThLanVYUTJIZlg1Z2pyWFpzVHFGVUMxNll0S1o2aG9kbnA5K3hlQXVCR29hTlN6UlJ2c0VxS0RhCmNTa1J2N3FaYVQ0VUpRQ3JVMHc3YVJDRWd4aUJWMzR3eitYSitPMUtBeXZWc2hpbEZDekNaZnVjWWVlbVg1V1MKQVpnTU9PZkZpaWlLdEhrKzBuTzI3YU55S3Z1YWFEblJ4aWdMOXBvdG9UaEdhdStibWlSOWErTGVVWWZKMnowSgpDYmFWbFlsZ1gyRDhHZ0ZwU2tBYU9nQlFRTFJ0aE8zOFJSMVVJU1BqTnpucWhKdUkrUUNBQW8rVGpzV3BJU0lsCitqOGo0VGZRUXJXS08xNVdvdmt4YUZ3UXFlWmlMTnJVK2NNejRJRTYrU2cwdFBUNmhPTzBrN0NrbkxERE1scUcKandxcjlWSnFseElpeWpaYUl4cDZLMDBVWXZZalp5RUo4b2U3US9McXdieEFoSGtDSVgxV2RMS2lldnhLVmNjSApBSnlISGpSNHI3WE5oZitSS3pBcWRlTG1pcVdLWkd2cm04MGRpQkVUbXVXLzRtSzQ4bWpISk5OeUhHSTlqdDZ4CmpVSWNCRVdsUXdxUjBkUHpjU1JudGhkNStvM3VwWmxWQlNhRytiazVKcXp4Yk0xQStRPT0KLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo='
+      CYPAT_PRIVATE_ROOT: /tmp/cypat-ci-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.lane }}
     steps:
-      - name: Verify private source identity
-        timeout-minutes: 5
+      - name: Download private input
         env:
           SOURCE_KEY: ${{ secrets.FIXTURE_SOURCE_KEY }}
         shell: bash
         run: |
+          set +x
+          umask 077
+          private="$CYPAT_PRIVATE_ROOT"
+          if [[ $TARGET == round2-debian-core ]]; then
+            # The native Debian driver requires runner ownership, not /tmp's
+            # root ownership. Keep guest disks beside report, never inside it.
+            mkdir -m 700 -- "$private"
+          fi
+          mkdir -p "$private/report" "$private/source"
+          echo 125 > "$private/report/exit-code"
+          # Never print a private command's error, a source filename, or a log tail.
+          exec >"$private/report/bootstrap.log" 2>&1
+          printf '%s\n' "$SOURCE_KEY" > "$private/key"
+          trap 'rm -f "$private/key"' EXIT
+          # Published GitHub Ed25519 host key, independently fingerprint-checked
+          # on the trusted preparation machine. No unauthenticated API request.
+          printf '%s\n' 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "$private/known_hosts"
+          git -C "$private/source" init -q
+          export GIT_SSH_COMMAND="ssh -i $private/key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o HostKeyAlgorithms=ssh-ed25519 -o UserKnownHostsFile=$private/known_hosts"
+          git -C "$private/source" fetch -q --depth=1 git@github.com:Irvinwop/Cypat.git "$SOURCE_COMMIT"
+          git -C "$private/source" -c core.hooksPath=/dev/null checkout -q --detach FETCH_HEAD
+          test "$(git -C "$private/source" rev-parse HEAD)" = "$SOURCE_COMMIT"
+          cd "$private/source"
+          while IFS= read -r -d '' row; do
+            mode=${row%% *}
+            path=${row#* }
+            [[ $mode =~ ^[0-7]{3,4}$ && -n $path && $path != /* && /$path/ != */../* && ! -L $path ]]
+            chmod "$mode" -- "$path"
+          done < CI-SOURCE.modes
+          sha256sum --check --strict CI-SOURCE.SHA256SUMS
+      - name: Restore FreeBSD vendor sysroot archive
+        id: freebsd_sysroot_cache
+        if: matrix.target == 'round2-freebsd-build'
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        timeout-minutes: 2
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/cypat-freebsd-15.1-amd64-base.txz
+          key: freebsd-15.1-amd64-base-3768988b151c20f965679062b065c63a977d6bbb9f47fd83695ec2c40790c18f
+      - name: Restore stock FreeBSD startup media
+        id: freebsd_media_cache
+        if: matrix.target == 'round2-freebsd-build'
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        timeout-minutes: 2
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/cypat-freebsd-stock-media.qcow2
+          key: freebsd-stock-qcow2-a5289152ea5b9145cc89e58ab83186173e43b5ba1ed4e9358b8f357241476229
+      - name: Run private test graph
+        id: private_graph
+        env:
+          FIXTURE_INPUT_KEY: ${{ matrix.native && secrets.FIXTURE_INPUT_KEY || '' }}
+          CYPAT_BUNDLE_SCOPE: ${{ matrix.bundle_scope }}
+          CYPAT_RETURN_TESTED_BUNDLE: ${{ matrix.return_bundle && '1' || '0' }}
+          CYPAT_PREPARE_STOCK_WINDOWS: ${{ matrix.stock_bootstrap && '1' || '0' }}
+          CYPAT_WINDOWS_PARENT_CACHE_MODE: ${{ matrix.windows_parent_cache }}
+          CYPAT_ROUND2_APPLY_FIRST: ${{ matrix.apply_first && '1' || '0' }}
+          CYPAT_FREEBSD_MEDIA_CACHE_DIR: ${{ matrix.target == 'round2-freebsd-build' && runner.temp || '' }}
+          CYPAT_FREEBSD_SYSROOT_CACHE: ${{ matrix.target == 'round2-freebsd-build' && format('{0}/cypat-freebsd-15.1-amd64-base.txz', runner.temp) || '' }}
+        shell: bash
+        run: |
+          set +x
+          private="$CYPAT_PRIVATE_ROOT"
+          exec >>"$private/report/bootstrap.log" 2>&1
+          if [[ -n $FIXTURE_INPUT_KEY ]]; then
+            umask 077
+            printf '%s\n' "$FIXTURE_INPUT_KEY" > "$private/fixture-input.pem"
+            export CYPAT_FIXTURE_KEY="$private/fixture-input.pem"
+          fi
+          unset FIXTURE_INPUT_KEY
+          trap 'rm -f "$private/fixture-input.pem"' EXIT
+          if [[ $CYPAT_WINDOWS_PARENT_CACHE_MODE == export || $TARGET == round2-build || $TARGET == round2-debian-core ]]; then
+            printf '%s' "$FIXTURE_CERT_BASE64" | base64 -d > "$private/fixtures.crt"
+            export CYPAT_FIXTURE_CERTIFICATE="$private/fixtures.crt"
+          fi
+          cd "$private/source"
+          code=0
+          if [[ $TARGET == round2-debian-core ]]; then
+            RUNNER_TEMP="$private" /bin/bash ci/hosted-run "$TARGET" "$private/report" || code=$?
+          else
+            RUNNER_TEMP=/tmp /bin/bash ci/hosted-run "$TARGET" "$private/report" || code=$?
+          fi
+          printf '%s\n' "$code" > "$private/report/exit-code"
+          if [[ -f $private/report/windows-parent/receipt.json && -f $private/report.windows-parent/descriptor.json ]]; then
+            printf '%s\n' 'CYPAT_WINDOWS_PARENT_READY=1' >> "$GITHUB_ENV"
+          fi
+          if [[ $TARGET == round2-freebsd-build && $code == 0 && -f $CYPAT_FREEBSD_SYSROOT_CACHE &&
+                ! -L $CYPAT_FREEBSD_SYSROOT_CACHE ]] &&
+             printf '%s  %s\n' 3768988b151c20f965679062b065c63a977d6bbb9f47fd83695ec2c40790c18f \
+                "$CYPAT_FREEBSD_SYSROOT_CACHE" | sha256sum --check --status; then
+            printf '%s\n' 'CYPAT_FREEBSD_SYSROOT_READY=1' >> "$GITHUB_ENV"
+          fi
+          exit "$code"
+      - name: Cache verified FreeBSD vendor sysroot archive
+        if: matrix.target == 'round2-freebsd-build' && env.CYPAT_FREEBSD_SYSROOT_READY == '1' && steps.freebsd_sysroot_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        timeout-minutes: 3
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/cypat-freebsd-15.1-amd64-base.txz
+          key: freebsd-15.1-amd64-base-3768988b151c20f965679062b065c63a977d6bbb9f47fd83695ec2c40790c18f
+      - name: Cache verified stock FreeBSD startup media
+        if: matrix.target == 'round2-freebsd-build' && steps.private_graph.outputs.stock-media-save == 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        timeout-minutes: 3
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/cypat-freebsd-stock-media.qcow2
+          key: freebsd-stock-qcow2-a5289152ea5b9145cc89e58ab83186173e43b5ba1ed4e9358b8f357241476229
+      - name: Seal one executable for an independent hosted check
+        if: matrix.target == 'round2-debian-build' || matrix.target == 'round2-server-build' || matrix.target == 'round2-freebsd-build' || matrix.target == 'build-mint21'
+        id: score_input
+        continue-on-error: true
+        shell: bash
+        run: |
           set -euo pipefail
           umask 077
-          [[ $GITHUB_ACTIONS == true && $RUNNER_ENVIRONMENT == github-hosted && $RUNNER_OS == Linux &&
-             $RUNNER_ARCH == X64 && $GITHUB_REPOSITORY == Irvinwop/lean-mathlib-bundle &&
-             $GITHUB_REF == refs/heads/automation && $GITHUB_EVENT_NAME == push &&
-             $GITHUB_RUN_ID =~ ^[1-9][0-9]{0,19}$ && $GITHUB_RUN_ATTEMPT == 1 &&
-             $SOURCE_COMMIT =~ ^[a-f0-9]{40}$ && $QUEUED_SOURCE_SHA256 =~ ^[a-f0-9]{64}$ ]]
-          root=$(mktemp -d "$RUNNER_TEMP/u10.XXXXXXXX")
-          printf 'CYPAT_U10_ROOT=%s\n' "$root" >>"$GITHUB_ENV"
-          exec >"$root/bootstrap.log" 2>&1
-          mkdir "$root/source"
-          printf '%s\n' "$SOURCE_KEY" >"$root/key"
-          unset SOURCE_KEY
-          trap 'rm -f "$root/key" "$root/known_hosts"' EXIT
-          printf '%s\n' 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' >"$root/known_hosts"
-          export GIT_CONFIG_NOSYSTEM=1 GIT_TERMINAL_PROMPT=0
-          export GIT_SSH_COMMAND="ssh -F none -i '$root/key' -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o HostKeyAlgorithms=ssh-ed25519 -o UserKnownHostsFile='$root/known_hosts'"
-          cd "$root/source"
-          git init -q
-          git fetch -q --no-tags --depth=1 git@github.com:Irvinwop/Cypat.git "$SOURCE_COMMIT"
-          git -c core.hooksPath=/dev/null -c core.autocrlf=false checkout -q --detach FETCH_HEAD
-          test "$(git rev-parse HEAD)" = "$SOURCE_COMMIT"
-          test "$(cat CI-SOURCE.sha256)" = "$QUEUED_SOURCE_SHA256"
-          sha256sum --strict --quiet -c CI-SOURCE.SHA256SUMS
-          while IFS= read -r -d '' row; do
-              mode=${row%% *}
-              path=${row#* }
-              [[ $mode =~ ^[0-7]{3,4}$ && -n $path && $path != /* && /$path/ != */../* &&
-                 /${path,,}/ != */do_not_read/* && -f $path && ! -L $path ]]
-              chmod "$mode" -- "$path"
-          done < CI-SOURCE.modes
-      - name: Run private fixture
-        timeout-minutes: 47
-        env:
-          FIXTURE_INPUT_KEY: ${{ secrets.FIXTURE_INPUT_KEY }}
-          CYPAT_SCORE_ACTIONS_TOKEN: ${{ github.token }}
-          REPORT_CERT_BASE64: 'LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVFekNDQW51Z0F3SUJBZ0lVZE9TMmhZYjRuNkIwTCt3RTZJU25CcENaYVFNd0RRWUpLb1pJaHZjTkFRRUwKQlFBd0dURVhNQlVHQTFVRUF3d09abWw0ZEhWeVpTMXlaWEJ2Y25Rd0hoY05Nall4TURJek1Ea3hNakl3V2hjTgpNell4TURJd01Ea3hNakl3V2pBWk1SY3dGUVlEVlFRRERBNW1hWGgwZFhKbExYSmxjRzl5ZERDQ0FhSXdEUVlKCktvWklodmNOQVFFQkJRQURnZ0dQQURDQ0FZb0NnZ0dCQU12c2YwY2g3QThZMXFWN013Y1lBeHdYbU9YMXVXQ1kKWkltY1BqUUd6dExpS202TVdaSDJmM3lxVTVXNmsvUUZ6SWdBVUlSZWVRMzEwR0xvL0VYQW5MNEFDUmpiK0lEZAozTDhodVpNZHNibTBzUmVwcTVFdVN6SHh1MmhlTU9MUjVpNHNLRktUM3IzWFA5eEI2blJEcTk5ZVBtZlIwMGxvCndmeXF4UnMrWjRJbXVlWVk5YTRMY0hYRm1WT0lMV2trdzk0YkI2SGpLcTVhczBHb21wb2krRVo0TlRlQTlXcFcKcTVmTlZzWmdhK2RCSE51UytLTC91aE9ob3o5a2tDeEZxd0phZnhZd3lBQU5TWThtcnFOUGlyR1I2a0tCRXhMNApaaFBXRFg4VWthWkp5NkpYSVNKZHNzTXVSaDR0OWtwVDd1cW5GbFd5bTRkcGZGQzNaV1RHU29QMGhmRHhVdkdLCjBTVUx1UW1zbHVhdmQxODYwa3lyQTJXT0NuUDZuMjg0dnM0OGUzOTZ6OXpsRkt4NXdyN1dVemxiWVZNODlYdmkKVkh6TDFjcmhHYzk1NFdDbnFNTFczUk8xa2psdE1aMGpYSVhOMS9XMytta3EvbWkwT3hQKzZoN3RpcFcyYzNGbApJUld1RnlVbS9uRWtsTmFhdXlHVGV5N01OcjlsYk8rTHJRSURBUUFCbzFNd1VUQWRCZ05WSFE0RUZnUVU1a3J6CmMrM1NMNmE0VkdBSDRFaUxRK1ZsVGVRd0h3WURWUjBqQkJnd0ZvQVU1a3J6YyszU0w2YTRWR0FINEVpTFErVmwKVGVRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBTkJna3Foa2lHOXcwQkFRc0ZBQU9DQVlFQVl6NFdjcE12Sm1OUwpucHpxL2wwb1VZb1hEREh2TGdJOVczdVI5UVQ5R3hHclE0Z2kxNTFSbnZXeWJNT3o1Y3J5RGZOWXlrOUJTY0tRCkNRNG9wUkNKS29JSUVkSEVhMUJZTlBtbWZLQjNjYUp0ckYrYmdiUks2aFhPTWVONGJ4bzRaYmxCNXR4V1l0WSsKQXNlK3NhNHA1WEtXUE1GTkN5UlJhTGZqVjdKYlM1RE5ma0xTOUZJZjdqVzZaWlcwQnYzTWh2OE11ZGpEYU0rSwoxMjFxTzhNRGQvQXBlcVk3SWJEb25jR214SmpYUUlDcUtoczJVUnRqbE1iUVJMRnZObU0wYWN4R2NkMm9lS3BmCjRTdjR6Slh2V2srdFpXR1d3eGVWRTNDZnJjVHlZMG4zVWs5WWtwbUdqdUpJeU1USExuRlQxQzNmWElBVUJ5RzUKOS9vN3dFaDd5V0pzeGtYa0pRbTNUMU80S1phTm9TbDVzSWNrV0FmWEgrdEdMM2xrSUJnSUdyRUZUQ2t0VXk5bQpwNm10Umxyck9aSXBBY2c3Y0VreWNKWkRTOXZINlJYdHVRSlhLLzZSSUZXMWRkKzRWeEdWM1F4ejJhWkRUTG9IClFjaTFDVmNuU3hvdzJ4TkpGVng0ZlNnZThLbjAzcGJLZzVUMldjWk15WUNva1pNalQyMHUKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo='
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd "$CYPAT_U10_ROOT/source"
-          /bin/bash tools/ci/mint_u10/run-seeded.sh
-      - name: Verify encrypted receipt inventory
-        id: receipt
-        if: always() && !cancelled()
-        shell: bash
-        run: |
-          set -euo pipefail
-          [[ -n ${CYPAT_U10_ROOT:-} ]] || exit 0
-          file=$CYPAT_U10_ROOT/work/u10-seeded-report.cms
-          [[ -f $file && ! -L $file ]] || exit 0
-          bytes=$(stat -c %s -- "$file")
-          (( bytes > 0 && bytes <= 67584 ))
-          printf 'ready=yes\n' >>"$GITHUB_OUTPUT"
-      - name: Return encrypted receipt
-        if: always() && !cancelled() && steps.receipt.outputs.ready == 'yes'
+          private="$CYPAT_PRIVATE_ROOT"
+          report="$private/report"
+          exec >>"$report/bootstrap.log" 2>&1
+          [[ $(cat "$report/exit-code") == 0 ]]
+          mkdir -m 700 "$private/score-input"
+          case "$TARGET" in
+            round2-debian-build) artifact="$report/round2/artifacts/nyascripts-round2-debian12" ;;
+            round2-server-build) artifact="$report/round2/artifacts/nyascripts-round2-server2022.exe" ;;
+            round2-freebsd-build) artifact="$report/compiled-freebsd/nyascripts-freebsd" ;;
+            build-mint21)
+              # Do not report a successful build if packing or admission fails.
+              printf '2\n' >"$report/exit-code"
+              mint_dir="$report/compiled-mint21"
+              mint_stage="$private/score-input/standalone"
+              mkdir -m 700 "$mint_stage"
+              artifact="$mint_stage/nyascripts-mint21"
+              mint_pin=$(jq -er '.sha256 | strings | select(test("^[a-f0-9]{64}$"))' "$mint_dir/receipt.json")
+              /usr/bin/python3 -I -B "$private/source/tools/round2/pack-mint-single.py" \
+                "$mint_dir/cypat-mint21-amd64.zip" "$mint_pin" "$artifact" >"$private/mint-pack.json"
+              ;;
+          esac
+          [[ -s "$artifact" && ! -L "$artifact" ]]
+          bytes=$(stat -c %s -- "$artifact")
+          (( bytes > 0 && bytes <= 536870912 ))
+          sum=$(sha256sum -- "$artifact")
+          case "$TARGET" in
+            round2-debian-build)
+              jq -e --arg sha "${sum%% *}" '.linux_bootstrap | .status=="passed" and .artifact_sha256==$sha and
+                .host_hardening_executed==false' "$report/round2/receipt.json" >/dev/null ;;
+            round2-freebsd-build)
+              jq -e --arg sha "${sum%% *}" '. == {protocol:"cypat-freebsd-startup-admission-v1",
+                status:"passed", executable_sha256:$sha, platform:"FreeBSD 15.1-RELEASE amd64 UFS",
+                hardening_executed:false}' "$report/compiled-freebsd/STARTUP-ADMISSION.json" >/dev/null ;;
+          esac
+          if [[ $TARGET == build-mint21 ]]; then
+            # Execute the *standalone* through its real extractor, inner launcher and
+            # primer, isolated from the runner's OS and network. No guest/Apply.
+            # A non-root user namespace maps the procfs root owner to an
+            # overflow UID, which the real primer correctly refuses. Start
+            # Bubblewrap as root, but expose no host OS and drop all capabilities.
+            scratch=$(sudo -n /usr/bin/mktemp -d /tmp/cypat-mint-admit.XXXXXXXX)
+            trap 'sudo -n /usr/bin/rm -rf --one-file-system -- "$scratch"' EXIT
+            (
+              sudo -n /usr/bin/mkdir -m 700 "$scratch/etc" &&
+              sudo -n /usr/bin/install -m 0500 -- "$artifact" "$scratch/package" &&
+              printf '%s  %s\n' "${sum%% *}" "$scratch/package" | sudo -n /usr/bin/sha256sum --check --status &&
+              sudo -n /usr/bin/timeout --kill-after=5s 180s /usr/bin/bwrap --unshare-all --die-with-parent --new-session \
+                --cap-drop ALL --clearenv --uid 0 --gid 0 --bind "$scratch" / \
+                --ro-bind "$scratch/package" /package --proc /proc --dev /dev --chdir / -- \
+                /package --check-admission </dev/null &&
+              grep -Fxq 'Cypat package admission passed.' "$report/compiled-mint21/startup-admission.log"
+            ) >"$report/compiled-mint21/startup-admission.log" 2>&1
+            [[ $(sha256sum -- "$artifact") == "$sum" ]]
+            jq -ce --arg path "$artifact" --arg sha "${sum%% *}" --argjson bytes "$bytes" --arg zip "$mint_pin" '
+              select(.file==$path and .sha256==$sha and .bytes==$bytes and .source_zip_sha256==$zip and
+                     (.inner_launcher_sha256|test("^[a-f0-9]{64}$"))) |
+              {protocol:"cypat-hosted-mint-standalone-v1",file:"nyascripts-mint21",sha256,bytes,
+               source_zip_sha256,inner_launcher_sha256, startup_admission:{status:"passed",
+                environment:"isolated Linux namespace", executable_sha256:$sha, hardening_executed:false}}' "$private/mint-pack.json" >"$mint_stage/receipt.json"
+            mv -T -- "$mint_stage" "$mint_dir/standalone"
+            artifact="$mint_dir/standalone/nyascripts-mint21"
+            printf '0\n' >"$report/exit-code"
+          fi
+          printf '%s' "$FIXTURE_CERT_BASE64" | base64 -d >"$private/score-input.crt"
+          ciphertext="$private/score-input/input.cms"
+          openssl cms -encrypt -binary -aes-256-gcm -outform DER -in "$artifact" \
+            -out "$ciphertext" "$private/score-input.crt"
+          cipher_bytes=$(stat -c %s -- "$ciphertext")
+          (( cipher_bytes > 0 && cipher_bytes <= 536870912 ))
+          cipher_sum=$(sha256sum -- "$ciphertext")
+          jq -n --arg file "${artifact##*/}" --arg sha "${sum%% *}" --argjson bytes "$bytes" \
+            --arg cipher "${cipher_sum%% *}" --argjson cipher_bytes "$cipher_bytes" \
+            --arg repo "$GITHUB_REPOSITORY" --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" \
+            --arg public "$GITHUB_SHA" --arg commit "$SOURCE_COMMIT" \
+            --arg source "$(cat "$report/source/source.sha256")" \
+            '[{id:"candidate",$file,sha256:$sha,$bytes,ciphertext_sha256:$cipher,ciphertext_bytes:$cipher_bytes,
+               actions:{$repo,run_id:$run,$attempt,public_commit:$public,source_commit:$commit,source_sha256:$source}}]' \
+            >"$private/score-input.json"
+          printf 'sealed=yes\n' >>"$GITHUB_OUTPUT"
+      - name: Upload the sealed executable by artifact ID
+        if: steps.score_input.outputs.sealed == 'yes'
+        id: score_upload
+        continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: encrypted-mint-u10-seeded-${{ github.run_attempt }}
-          path: ${{ env.CYPAT_U10_ROOT }}/work/u10-seeded-report.cms
-          if-no-files-found: error
+          name: sealed-score-input-${{ github.run_attempt }}
+          path: ${{ env.CYPAT_PRIVATE_ROOT }}/score-input/input.cms
           retention-days: 3
+          compression-level: 0
+          if-no-files-found: error
+      - name: Bind the executable artifact to the private build report
+        if: steps.score_upload.outputs.artifact-id != ''
+        continue-on-error: true
+        env:
+          SCORE_ARTIFACT_ID: ${{ steps.score_upload.outputs.artifact-id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          private="$CYPAT_PRIVATE_ROOT"
+          exec >>"$private/report/bootstrap.log" 2>&1
+          [[ $SCORE_ARTIFACT_ID =~ ^[1-9][0-9]{0,19}$ ]]
+          jq --arg id "$SCORE_ARTIFACT_ID" '.[0].actions.artifact_id=$id' \
+            "$private/score-input.json" >"$private/score-input.bound.json"
+          mv -- "$private/score-input.bound.json" "$private/report/score-input.json"
+      - name: Pin encrypted Round2 Windows input
+        if: always() && matrix.target == 'round2-build'
+        id: round2_input
+        shell: bash
+        run: |
+          set +x
+          read -r pin _ < <(sha256sum -- "$CYPAT_PRIVATE_ROOT/report.round2-input/payload.cms")
+          [[ $pin =~ ^[a-f0-9]{64}$ ]]
+          printf 'sha256=%s\n' "$pin" >> "$GITHUB_OUTPUT"
+      - name: Upload encrypted Round2 Windows input
+        if: always() && matrix.target == 'round2-build' && steps.round2_input.outputs.sha256 != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: encrypted-round2-windows-input-${{ github.run_attempt }}
+          path: ${{ env.CYPAT_PRIVATE_ROOT }}/report.round2-input/payload.cms
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: error
+      - name: Upload encrypted Windows parent chunks
+        if: always() && env.CYPAT_WINDOWS_PARENT_READY == '1'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: encrypted-windows-parent-${{ github.run_attempt }}
+          path: ${{ env.CYPAT_PRIVATE_ROOT }}/report.windows-parent/*.cms
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: error
+      - name: Encrypt private report
+        if: always()
+        shell: bash
+        run: |
+          set +x
+          umask 077
+          private="$CYPAT_PRIVATE_ROOT"
+          # Only the report public certificate is needed for sealing.
+          exec >"$RUNNER_TEMP/report-sealing.log" 2>&1
+          printf '%s' "$REPORT_CERT_BASE64" | base64 -d > "$private/report.crt"
+          tar_options=()
+          if [[ $TARGET == round2-debian-build ]]; then
+            # The receipts and launch logs sit outside the generated scratch roots.
+            tar_options+=(--anchored --no-wildcards
+              --exclude=report/round2/artifacts/stage
+              --exclude=report/round2/linux-bootstrap/ordinary
+              --exclude=report/round2/linux-bootstrap/hostile-var-lib
+              --exclude=report/round2/linux-bootstrap/hostile-var-lib-and-root)
+          fi
+          tar "${tar_options[@]}" -C "$private" -I 'zstd -T2 -3' -cf "$private/result.tar.zst" report
+          openssl cms -encrypt -binary -aes-256-gcm -outform DER \
+            -in "$private/result.tar.zst" -out "$RUNNER_TEMP/result.cms.partial" "$private/report.crt"
+          mv "$RUNNER_TEMP/result.cms.partial" "$RUNNER_TEMP/result.cms"
+      - name: Upload encrypted report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ${{ matrix.artifact }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/result.cms
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: error
+      - name: Remove temporary private input
+        if: always()
+        shell: bash
+        run: |
+          # Fixtures deliberately leave read-only trees. Cleanup errors must
+          # never print their private paths into public Actions logs.
+          exec >"$RUNNER_TEMP/fixture-cleanup.log" 2>&1
+          private="$CYPAT_PRIVATE_ROOT"
+          if [[ -d $private ]]; then chmod -R u+rwX -- "$private"; fi
+          rm -rf -- "$private" "$RUNNER_TEMP/result.cms" "$RUNNER_TEMP/report-sealing.log"
+
