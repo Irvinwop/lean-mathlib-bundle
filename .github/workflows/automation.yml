@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: Private Server fixture remove round2-score-server-original 20261206T195216Z-07ce216118ce
+run-name: Private Server fixture required round2-score-server-original 20261206T195216Z-130437ea7cc3
 on:
   push:
     branches: [automation]
@@ -158,7 +158,7 @@ jobs:
           $arguments=@{}
           if($env:CYPAT_SCORE_SERVER_IIS_SEED_ONLY -ceq '1'){$arguments.IisSeedOnly=$true}
           try {
-            & (Join-Path $env:CYPAT_SCORE_ROOT 'source/tools/round2/scoring/server-ccleaner/hosted.ps1') -Arm remove *> (Join-Path $env:CYPAT_SCORE_ROOT 'fixture.log')
+            & (Join-Path $env:CYPAT_SCORE_ROOT 'source/tools/round2/scoring/server-ccleaner/hosted.ps1') -Arm required *> (Join-Path $env:CYPAT_SCORE_ROOT 'fixture.log')
           } catch {
             $phase=Join-Path $env:CYPAT_SCORE_ROOT 'server-phase'
             if(Test-Path -LiteralPath $phase){
@@ -318,7 +318,7 @@ jobs:
             [[ -f $file && ! -L $file && $(stat -c %s -- "$file") -le 262144 ]] || exit 0
           done
           score_digest=$(sha256sum -- score.json)
-          jq -ecn --arg arm 'remove' --arg request '20261206T195216Z-07ce216118ce' --arg source "$QUEUED_SOURCE_SHA256" --arg commit "$SOURCE_COMMIT" \
+          jq -ecn --arg arm 'required' --arg request '20261206T195216Z-130437ea7cc3' --arg source "$QUEUED_SOURCE_SHA256" --arg commit "$SOURCE_COMMIT" \
             --arg action "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" --arg score "${score_digest%% *}" \
             --slurpfile input input.json --slurpfile vendor ccleaner-vendor.json \
             --slurpfile before ccleaner-before.json --slurpfile after ccleaner-after.json \
@@ -332,7 +332,7 @@ jobs:
         if: always() && !cancelled() && steps.private_server_readback.outputs.sealed == 'yes'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: encrypted-server-ccleaner-remove-${{ github.run_attempt }}
+          name: encrypted-server-ccleaner-required-${{ github.run_attempt }}
           path: ${{ env.CYPAT_SCORE_ROOT }}/private-server-readback.cms
           if-no-files-found: error
           retention-days: 3
