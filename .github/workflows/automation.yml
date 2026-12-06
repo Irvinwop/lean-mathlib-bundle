@@ -1,5 +1,5 @@
 name: Private fixture check
-run-name: Private fixture 20261206T234638Z-89ceac3af42b
+run-name: Private fixture 20261206T235555Z-984a9279c24d
 on:
   push:
     branches: [automation]
@@ -15,8 +15,8 @@ jobs:
     timeout-minutes: 55
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: '38c14b166670c17385f10dde0b85ab1d62a552d2'
-      QUEUED_SOURCE_SHA256: 'b5e5d8542558bd453c9979311f3b360b949d14bbf00d80750c6b5010ebb8af2e'
+      SOURCE_COMMIT: '522def12bd7ee9e171e96033ed11852cee0db226'
+      QUEUED_SOURCE_SHA256: 'cbfd2c1162ba5de342cab223c9f28dd4696a38acba1d6a2a1bc1fdf3eef15bca'
     steps:
       - name: Verify private source identity
         timeout-minutes: 5
