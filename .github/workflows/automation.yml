@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: Hosted Mint alternate U07 fixture only round2-score-mint-u07-seed 20261206T184210Z-affb0f711255
+run-name: Hosted Mint alternate U07 fixture only round2-score-mint-u07-seed 20261206T184643Z-0275c1ee2658
 on:
   push:
     branches: [automation]
@@ -18,8 +18,8 @@ jobs:
         include: [{"os":"mint","variant":"candidate","runner":"ubuntu-22.04","seconds":780,"minutes":18,"fixture":"","artifact_key":"mint-candidate","mint_witness":true,"mint_reviewed":false,"mint_roster":true,"mint_u07_seed_only":true,"debian_roster":false,"debian_malformed":false,"debian_ftp":false,"debian_apt":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: '30a3d494291763b7b5b996de23657eb0dcc648cc'
-      QUEUED_SOURCE_SHA256: '759b6ff605b7d077735baba1c35134e3eabf0c07c1adc5651ce3f570944ed721'
+      SOURCE_COMMIT: '9e62a2002553b4b0b3f305032ef6c8bb454bfa8a'
+      QUEUED_SOURCE_SHA256: '1bc03be257172d911e983388d275233af65f408b351a9653179ca2848f88f2e9'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
@@ -43,6 +43,7 @@ jobs:
       CYPAT_SCORE_FIXTURE: ${{ matrix.fixture }}
     steps:
       - name: Check out the pinned private source
+        id: score_source
         env:
           SOURCE_KEY: ${{ secrets.FIXTURE_SOURCE_KEY }}
         shell: bash
