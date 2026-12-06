@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: Private Server fixture required round2-score-server-original 20261206T195216Z-130437ea7cc3
+run-name: Private Server fixture remove round2-score-server-original 20261206T205402Z-32d95a1f77f5
 on:
   push:
     branches: [automation]
@@ -23,8 +23,8 @@ jobs:
         include: [{"os":"server2022","variant":"candidate","fixture":"original","runner":"windows-2022","seconds":2160,"minutes":55,"artifact_key":"server2022-candidate-original","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"server_user_rights":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: '08e3139dc9b06bfd2f2ff0bff6796ead719dc31b'
-      QUEUED_SOURCE_SHA256: 'fd8bce6370e01a7e18d2d95dafe1d2ecb99fcf24841003ef62ee0523526f11ac'
+      SOURCE_COMMIT: '67e5bd0efe00e2bdecdf153b1021704faae02296'
+      QUEUED_SOURCE_SHA256: 'ad352edb9a5723fba36198a3d8658a3307922f043d95230928794f10052762ec'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
@@ -151,6 +151,7 @@ jobs:
           if [[ -f legacy-status.log ]]; then grep '^legacy-debian:' legacy-status.log | cut -c1-200 || true; fi
           exit "$status"
       - name: Seed and score on the standalone Windows Server runner
+        id: windows_score
         if: matrix.os == 'server2022'
         shell: powershell
         run: |
@@ -158,7 +159,7 @@ jobs:
           $arguments=@{}
           if($env:CYPAT_SCORE_SERVER_IIS_SEED_ONLY -ceq '1'){$arguments.IisSeedOnly=$true}
           try {
-            & (Join-Path $env:CYPAT_SCORE_ROOT 'source/tools/round2/scoring/server-ccleaner/hosted.ps1') -Arm required *> (Join-Path $env:CYPAT_SCORE_ROOT 'fixture.log')
+            & (Join-Path $env:CYPAT_SCORE_ROOT 'source/tools/round2/scoring/server-ccleaner/hosted.ps1') -Arm remove *> (Join-Path $env:CYPAT_SCORE_ROOT 'fixture.log')
           } catch {
             $phase=Join-Path $env:CYPAT_SCORE_ROOT 'server-phase'
             if(Test-Path -LiteralPath $phase){
@@ -308,31 +309,50 @@ jobs:
         id: private_server_readback
         env:
           REPORT_CERT_BASE64: 'LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVFekNDQW51Z0F3SUJBZ0lVZE9TMmhZYjRuNkIwTCt3RTZJU25CcENaYVFNd0RRWUpLb1pJaHZjTkFRRUwKQlFBd0dURVhNQlVHQTFVRUF3d09abWw0ZEhWeVpTMXlaWEJ2Y25Rd0hoY05Nall4TURJek1Ea3hNakl3V2hjTgpNell4TURJd01Ea3hNakl3V2pBWk1SY3dGUVlEVlFRRERBNW1hWGgwZFhKbExYSmxjRzl5ZERDQ0FhSXdEUVlKCktvWklodmNOQVFFQkJRQURnZ0dQQURDQ0FZb0NnZ0dCQU12c2YwY2g3QThZMXFWN013Y1lBeHdYbU9YMXVXQ1kKWkltY1BqUUd6dExpS202TVdaSDJmM3lxVTVXNmsvUUZ6SWdBVUlSZWVRMzEwR0xvL0VYQW5MNEFDUmpiK0lEZAozTDhodVpNZHNibTBzUmVwcTVFdVN6SHh1MmhlTU9MUjVpNHNLRktUM3IzWFA5eEI2blJEcTk5ZVBtZlIwMGxvCndmeXF4UnMrWjRJbXVlWVk5YTRMY0hYRm1WT0lMV2trdzk0YkI2SGpLcTVhczBHb21wb2krRVo0TlRlQTlXcFcKcTVmTlZzWmdhK2RCSE51UytLTC91aE9ob3o5a2tDeEZxd0phZnhZd3lBQU5TWThtcnFOUGlyR1I2a0tCRXhMNApaaFBXRFg4VWthWkp5NkpYSVNKZHNzTXVSaDR0OWtwVDd1cW5GbFd5bTRkcGZGQzNaV1RHU29QMGhmRHhVdkdLCjBTVUx1UW1zbHVhdmQxODYwa3lyQTJXT0NuUDZuMjg0dnM0OGUzOTZ6OXpsRkt4NXdyN1dVemxiWVZNODlYdmkKVkh6TDFjcmhHYzk1NFdDbnFNTFczUk8xa2psdE1aMGpYSVhOMS9XMytta3EvbWkwT3hQKzZoN3RpcFcyYzNGbApJUld1RnlVbS9uRWtsTmFhdXlHVGV5N01OcjlsYk8rTHJRSURBUUFCbzFNd1VUQWRCZ05WSFE0RUZnUVU1a3J6CmMrM1NMNmE0VkdBSDRFaUxRK1ZsVGVRd0h3WURWUjBqQkJnd0ZvQVU1a3J6YyszU0w2YTRWR0FINEVpTFErVmwKVGVRd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBTkJna3Foa2lHOXcwQkFRc0ZBQU9DQVlFQVl6NFdjcE12Sm1OUwpucHpxL2wwb1VZb1hEREh2TGdJOVczdVI5UVQ5R3hHclE0Z2kxNTFSbnZXeWJNT3o1Y3J5RGZOWXlrOUJTY0tRCkNRNG9wUkNKS29JSUVkSEVhMUJZTlBtbWZLQjNjYUp0ckYrYmdiUks2aFhPTWVONGJ4bzRaYmxCNXR4V1l0WSsKQXNlK3NhNHA1WEtXUE1GTkN5UlJhTGZqVjdKYlM1RE5ma0xTOUZJZjdqVzZaWlcwQnYzTWh2OE11ZGpEYU0rSwoxMjFxTzhNRGQvQXBlcVk3SWJEb25jR214SmpYUUlDcUtoczJVUnRqbE1iUVJMRnZObU0wYWN4R2NkMm9lS3BmCjRTdjR6Slh2V2srdFpXR1d3eGVWRTNDZnJjVHlZMG4zVWs5WWtwbUdqdUpJeU1USExuRlQxQzNmWElBVUJ5RzUKOS9vN3dFaDd5V0pzeGtYa0pRbTNUMU80S1phTm9TbDVzSWNrV0FmWEgrdEdMM2xrSUJnSUdyRUZUQ2t0VXk5bQpwNm10Umxyck9aSXBBY2c3Y0VreWNKWkRTOXZINlJYdHVRSlhLLzZSSUZXMWRkKzRWeEdWM1F4ejJhWkRUTG9IClFjaTFDVmNuU3hvdzJ4TkpGVng0ZlNnZThLbjAzcGJLZzVUMldjWk15WUNva1pNalQyMHUKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo='
+          WINDOWS_SCORE_OUTCOME: ${{ steps.windows_score.outcome }}
         shell: bash
         run: |
           set -euo pipefail
           umask 077
           cd "$CYPAT_SCORE_ROOT"
           exec >private-server-readback.log 2>&1
-          for file in input.json score.json ccleaner-vendor.json ccleaner-before.json ccleaner-after.json; do
-            [[ -f $file && ! -L $file && $(stat -c %s -- "$file") -le 262144 ]] || exit 0
-          done
-          score_digest=$(sha256sum -- score.json)
-          jq -ecn --arg arm 'required' --arg request '20261206T195216Z-130437ea7cc3' --arg source "$QUEUED_SOURCE_SHA256" --arg commit "$SOURCE_COMMIT" \
-            --arg action "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" --arg score "${score_digest%% *}" \
-            --slurpfile input input.json --slurpfile vendor ccleaner-vendor.json \
-            --slurpfile before ccleaner-before.json --slurpfile after ccleaner-after.json \
-            -f source/tools/round2/scoring/server-ccleaner/seal.jq >private-server-readback.json
+          artifact=encrypted-server-ccleaner-remove-$GITHUB_RUN_ATTEMPT
+          if [[ $WINDOWS_SCORE_OUTCOME == failure && ! -e ccleaner-after.json && ! -L ccleaner-after.json ]]; then
+            for file in input.json ccleaner-vendor.json ccleaner-apply-failure.json; do
+              [[ -f $file && ! -L $file && $(stat -c %s -- "$file") -le 4096 ]] || exit 0
+            done
+            phase_args=(--arg last_phase '')
+            if [[ -f server-apply-phase && ! -L server-apply-phase && $(stat -c %s -- server-apply-phase) -le 64 ]]; then
+              phase_args=(--rawfile last_phase server-apply-phase)
+            fi
+            scoring=source/tools/round2/scoring/server-ccleaner
+            jq -ecn -L "$scoring" --arg arm 'remove' --arg request '20261206T205402Z-32d95a1f77f5' \
+              --arg source "$QUEUED_SOURCE_SHA256" --arg commit "$SOURCE_COMMIT" \
+              --arg action "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" "${phase_args[@]}" \
+              --slurpfile input input.json --slurpfile vendor ccleaner-vendor.json --slurpfile failure ccleaner-apply-failure.json \
+              -f "$scoring/seal-failure.jq" >private-server-readback.json
+            artifact=encrypted-server-ccleaner-failure-remove-$GITHUB_RUN_ATTEMPT
+          else
+            for file in input.json score.json ccleaner-vendor.json ccleaner-before.json ccleaner-after.json; do
+              [[ -f $file && ! -L $file && $(stat -c %s -- "$file") -le 262144 ]] || exit 0
+            done
+            score_digest=$(sha256sum -- score.json)
+            jq -ecn --arg arm 'remove' --arg request '20261206T205402Z-32d95a1f77f5' --arg source "$QUEUED_SOURCE_SHA256" --arg commit "$SOURCE_COMMIT" \
+              --arg action "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" --arg score "${score_digest%% *}" \
+              --slurpfile input input.json --slurpfile vendor ccleaner-vendor.json \
+              --slurpfile before ccleaner-before.json --slurpfile after ccleaner-after.json \
+              -f source/tools/round2/scoring/server-ccleaner/seal.jq >private-server-readback.json
+          fi
           [[ $(stat -c %s -- private-server-readback.json) -le 4096 ]]
           printf '%s' "$REPORT_CERT_BASE64" | base64 -d >private-server-report.crt
           openssl cms -encrypt -binary -aes-256-gcm -outform DER -in private-server-readback.json \
             -out "$CYPAT_SCORE_ROOT/private-server-readback.cms" private-server-report.crt
-          printf 'sealed=yes\n' >>"$GITHUB_OUTPUT"
+          printf 'sealed=yes\nartifact=%s\n' "$artifact" >>"$GITHUB_OUTPUT"
       - name: Upload encrypted Server fixture readback
         if: always() && !cancelled() && steps.private_server_readback.outputs.sealed == 'yes'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: encrypted-server-ccleaner-required-${{ github.run_attempt }}
+          name: ${{ steps.private_server_readback.outputs.artifact }}
           path: ${{ env.CYPAT_SCORE_ROOT }}/private-server-readback.cms
           if-no-files-found: error
           retention-days: 3
