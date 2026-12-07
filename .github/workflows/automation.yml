@@ -1,5 +1,5 @@
 name: Debian D25 paired readback
-run-name: Debian D25 paired readback 20261207T200622Z-65dfa6d20cdd
+run-name: Debian D25 paired readback 20261207T203349Z-13867de570da
 on:
   push:
     branches: [automation]
@@ -14,8 +14,8 @@ jobs:
     timeout-minutes: 48
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: '68e4fd47f245e683eccfa0b28f07b178e86a7f61'
-      QUEUED_SOURCE_SHA256: '08bcd69228ab5625b0dfd0b7a901ee85aa31e634bc687395e933596de20bf2ca'
+      SOURCE_COMMIT: '28bfb0e08aaca107083840e1543bb3adcef765b4'
+      QUEUED_SOURCE_SHA256: '2d0f8cb9438fd7ab2f81cd8f23389f4fbc95135c5642e3baa4788ab829920819'
     steps:
       - name: Verify the pinned private fixture
         id: source
