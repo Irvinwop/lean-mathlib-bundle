@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: One-click Debian score with a different README roster and ports round2-score-debian-roster 20261207T133738Z-a6f2b32b4ecd
+run-name: One-click Debian score with a different README roster and ports round2-score-debian-roster 20261207T133818Z-4906ebf6c1f0
 on:
   push:
     branches: [automation]
@@ -23,8 +23,8 @@ jobs:
         include: [{"os":"debian12","variant":"candidate","runner":"ubuntu-24.04","seconds":2400,"minutes":55,"fixture":"","artifact_key":"debian12-candidate","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":true,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"server_user_rights":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: '01b82c1dd0e677ef42e6556ef593962a8fd6ce1c'
-      QUEUED_SOURCE_SHA256: 'c6e8256b86a9579463d4126d165aec2518488170eebc0c193008e9d69d1ecf62'
+      SOURCE_COMMIT: 'd1cf04c8e9b50efe1df3df210cabc2f17bd1fab8'
+      QUEUED_SOURCE_SHA256: 'fad650408252b77f8afe859d4e064417257b60df9acf886b8421e2eddaba6eca'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
