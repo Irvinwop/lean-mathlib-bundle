@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: Mint legacy alternate README roster round2-score-rosters 20261207T143646Z-6039ac346eff
+run-name: Mint legacy alternate README roster round2-score-rosters 20261207T143716Z-801b701368f5
 on:
   push:
     branches: [automation]
@@ -18,8 +18,8 @@ jobs:
         include: [{"os":"mint","variant":"candidate","fixture":"alternate","runner":"ubuntu-22.04","seconds":1800,"minutes":55,"artifact_key":"mint-candidate-alternate","mint_witness":true,"mint_reviewed":false,"mint_roster":true,"debian_roster":false,"debian_malformed":false,"debian_ftp":false,"debian_apt":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: 'f539674789580927517f93cd866ea2ae0bef5aca'
-      QUEUED_SOURCE_SHA256: 'fb611da9534a7128b5b4219999d532b8b21b68bc5ebda8305e332a1fb1797205'
+      SOURCE_COMMIT: '1fef2d0ff90e1ce415b2b7e54cc1fa3a012d81da'
+      QUEUED_SOURCE_SHA256: 'ccdf1cb9b398ceefd49811b6a91f01ea37054d4e040ec33fcedec5d75c835ff9'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
