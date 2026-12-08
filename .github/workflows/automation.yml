@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: One-click score with both README rosters round2-score-rosters 20261208T110543Z-9d0206073756
+run-name: FreeBSD stock fixture (original) round2-score 20261208T112938Z-1c006ba5df6c
 on:
   push:
     branches: [automation]
@@ -20,11 +20,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{"os":"mint","variant":"candidate","fixture":"original","runner":"ubuntu-22.04","seconds":3600,"minutes":85,"artifact_key":"mint-candidate-original","mint_witness":true,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"server_user_rights":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false},{"os":"mint","variant":"candidate","fixture":"alternate","runner":"ubuntu-22.04","seconds":1800,"minutes":55,"artifact_key":"mint-candidate-alternate","mint_witness":true,"mint_reviewed":false,"mint_roster":true,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"server_user_rights":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
+        include: [{"os":"freebsd","variant":"candidate","fixture":"original","runner":"ubuntu-24.04","seconds":720,"minutes":27,"artifact_key":"freebsd-candidate-original","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"server_user_rights":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: '9905620a38a9d27ed76996bd413b2920e00e9972'
-      QUEUED_SOURCE_SHA256: 'e0c67a13d5d6422e6400a1add2226d211e52d296fe3fd636406b21639dc9b1b2'
+      SOURCE_COMMIT: '98ed9f90a6693c5fd08f88685d8f2b33914fab0e'
+      QUEUED_SOURCE_SHA256: '7ea2763c5a8d19d0316794b54aecd998bb3a4f56f0f2fda26532efa92a4df412'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
@@ -113,20 +113,6 @@ jobs:
               source/ci/round2-score-inputs.json >/dev/null 2>&1
           fi
           python -I -B source/tools/round2/scoring/fetch-input "$CYPAT_SCORE_OS" "$phase" inputs --id "$CYPAT_SCORE_VARIANT" >input.json 2>input.log
-      - name: Select the pinned Mint alternate recipe
-        if: matrix.os == 'mint' && matrix.fixture == 'alternate'
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd "$CYPAT_SCORE_ROOT/source"
-          scoring=tools/round2/scoring
-          variant=$scoring/mint-ordinary-alternate
-          for member in run-container.sh mint.sh mint.Dockerfile score.sh result.py openscap-log-ownership.py freebsd-pty.c; do
-            install -m "$(stat -c '%a' "$variant/$scoring/$member")" -- "$variant/$scoring/$member" "$scoring/$member"
-          done
-          mv -T -- recovery/mint-archive "$CYPAT_SCORE_ROOT/original-mint-archive"
-          mv -T -- "$variant/recovery/mint-archive" recovery/mint-archive
-          mv -T -- "$variant/$scoring/mint-peer-seed" "$scoring/mint-peer-seed"
       - name: Seed and score inside the Linux systemd container
         id: linux_score
         if: matrix.os == 'debian12' || matrix.os == 'mint'
@@ -436,11 +422,9 @@ jobs:
           [[ $(stat -c %s -- mint-private-update-diagnostics.json) -le 16384 ]]
           exec >mint-update-diagnostic-sealing.log 2>&1
           printf '%s' "$REPORT_CERT_BASE64" | base64 -d >mint-update-report.crt
-          score_pin=$(sha256sum -- score.json)
           jq -n --arg source "$QUEUED_SOURCE_SHA256" --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" \
-            --arg commit "$SOURCE_COMMIT" --arg score "${score_pin%% *}" --arg fixture "$CYPAT_SCORE_FIXTURE" \
             --slurpfile diagnostics mint-private-update-diagnostics.json \
-            '{source_sha256:$source,source_commit:$commit,action_id:$run,run_attempt:$attempt,fixture:$fixture,score_sha256:$score,diagnostics:$diagnostics[0]}' >mint-update-report.json
+            '{source_sha256:$source,action_id:$run,run_attempt:$attempt,diagnostics:$diagnostics[0]}' >mint-update-report.json
           openssl cms -encrypt -binary -aes-256-gcm -outform DER -in mint-update-report.json \
             -out "$RUNNER_TEMP/mint-updates.cms" mint-update-report.crt
           printf 'sealed=yes\n' >>"$GITHUB_OUTPUT"
