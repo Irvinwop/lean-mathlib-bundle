@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: Debian ProFTPD FTPS comparison through default Apply round2-score-debian-proftpd-ftps 20261208T023155Z-7c6592a54122
+run-name: Debian ProFTPD FTPS comparison through default Apply round2-score-debian-proftpd-ftps 20261208T024648Z-851f9f309ea4
 on:
   push:
     branches: [automation]
@@ -23,8 +23,8 @@ jobs:
         include: [{"os":"debian12","variant":"candidate","fixture":"proftpd-ftps","runner":"ubuntu-24.04","seconds":2700,"minutes":110,"artifact_key":"debian12-candidate-proftpd-ftps","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":false,"debian_proftpd":"ftps","server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"server_user_rights":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: '5bd0c71ad8674cc7467c7fd5ec44726620664b54'
-      QUEUED_SOURCE_SHA256: '611e3899f76395afaea8245621426dae21dbd1a85c45cf40aa5f1374b6401608'
+      SOURCE_COMMIT: '8a82c92c0303b25ce5865a625cb02b027dd32286'
+      QUEUED_SOURCE_SHA256: '422007ad9b6eec67e48860549e92a7d4d559a6374c0d2df0d36168e06c04afcc'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
