@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: Debian ProFTPD FTPS comparison through default Apply round2-score-debian-proftpd-ftps 20261207T234154Z-965534c7458f
+run-name: Extended one-click Debian score round2-score-debian-full 20261208T000455Z-5f4b69e780ff
 on:
   push:
     branches: [automation]
@@ -20,11 +20,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{"os":"debian12","variant":"candidate","fixture":"proftpd-ftps","runner":"ubuntu-24.04","seconds":2700,"minutes":110,"artifact_key":"debian12-candidate-proftpd-ftps","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":false,"debian_proftpd":"ftps","server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"server_user_rights":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
+        include: [{"os":"debian12","variant":"candidate","runner":"ubuntu-24.04","seconds":2400,"minutes":55,"fixture":"","artifact_key":"debian12-candidate","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"server_user_rights":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: '56304a785cccbdfdb3a69a03086a728e474b7d38'
-      QUEUED_SOURCE_SHA256: 'adadffa7e189e692c24bf58a4cac7bee61647ddb64fd83fa22cf463b21625e38'
+      SOURCE_COMMIT: 'dabe2a0bb77ee268bfecf57d7a0bf76a001e2115'
+      QUEUED_SOURCE_SHA256: '9bad47567700d61e46a91489fa91d3a2d041779bea67956c8c1795d92a31e29c'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
@@ -32,7 +32,7 @@ jobs:
       CYPAT_SCORE_DEBIAN_MALFORMED: ${{ matrix.debian_malformed && '1' || '0' }}
       CYPAT_SCORE_DEBIAN_DECLARED_TCP: ${{ matrix.debian_declared_tcp || '0' }}
       CYPAT_SCORE_DEBIAN_FTP: ${{ matrix.debian_ftp && '1' || '0' }}
-      CYPAT_SCORE_DEBIAN_PROFTPD: ${{ (matrix.debian_proftpd == 'runtime' || matrix.debian_proftpd == 'ftps') && matrix.debian_proftpd || (matrix.debian_proftpd && '1' || '0') }}
+      CYPAT_SCORE_DEBIAN_PROFTPD: ${{ matrix.debian_proftpd == 'runtime' && 'runtime' || (matrix.debian_proftpd && '1' || '0') }}
       CYPAT_SCORE_DEBIAN_APT: ${{ (matrix.debian_apt == 'libreoffice' || matrix.debian_apt == 'kernel' || matrix.debian_apt == 'kernel-default') && matrix.debian_apt || matrix.debian_apt && '1' || '0' }}
       CYPAT_SCORE_SERVER_ROSTER: ${{ matrix.server_roster && '1' || '0' }}
       CYPAT_SCORE_SERVER_MALFORMED: ${{ matrix.server_malformed && '1' || '0' }}
@@ -98,66 +98,21 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          report_input_failure() {
-            case "$1" in
-              selection|artifact-fetch|input-validation|decryption|plaintext-verification)
-                printf '{"stage":"%s","status":"failed"}\n' "$1" ;;
-            esac
-          }
-          if [[ -z ${CYPAT_SCORE_ROOT:-} ]] || ! cd -- "$CYPAT_SCORE_ROOT" 2>/dev/null; then
-            report_input_failure selection
-            exit 2
-          fi
+          cd "$CYPAT_SCORE_ROOT"
           phase=baseline
           if [[ $CYPAT_SCORE_VARIANT == candidate ]]; then phase=candidate; fi
           if [[ $CYPAT_SCORE_FIXTURE == vsftpd-default || $CYPAT_SCORE_FIXTURE == vsftpd-required ||
                 $CYPAT_SCORE_FIXTURE == exim-* ]]; then
             jq -e '.targets.debian12.candidate | length==1 and (.[0] | has("actions") and (has("url")|not))' \
-              source/ci/round2-score-inputs.json >/dev/null 2>&1 || {
-                status=$?
-                report_input_failure selection
-                exit "$status"
-              }
+              source/ci/round2-score-inputs.json >/dev/null 2>&1
           fi
           if [[ $CYPAT_SCORE_FIXTURE == exim-optional-baseline ]]; then
             jq -es --slurpfile identity source/tools/round2/scoring/debian-exim-required/optional-baseline-identity.json '
               length==1 and ($identity|length)==1 and
               (.[0].targets.debian12.candidate | map({sha256,bytes}))==[$identity[0].candidate]' \
-              source/ci/round2-score-inputs.json >/dev/null 2>&1 || {
-                status=$?
-                report_input_failure selection
-                exit "$status"
-              }
+              source/ci/round2-score-inputs.json >/dev/null 2>&1
           fi
-          if [[ $CYPAT_SCORE_FIXTURE == proftpd-ftps ]]; then
-            jq -es --slurpfile paired source/tools/round2/scoring/debian-proftpd-ftps-inputs.json '
-              length==1 and ($paired|length)==1 and
-              .[0].targets.debian12.candidate==[$paired[0].candidate] and
-              ($paired[0].candidate | has("actions") and (has("url")|not))' \
-              source/ci/round2-score-inputs.json >/dev/null 2>&1 || {
-                status=$?
-                report_input_failure selection
-                exit "$status"
-              }
-          fi
-          # Only the phase marker can feed the allowlist. Keep command diagnostics in input.log.
-          (python -I -B source/tools/round2/scoring/fetch-input "$CYPAT_SCORE_OS" "$phase" inputs \
-            --id "$CYPAT_SCORE_VARIANT" --stage-file input-stage >input.json 2>input.log) 2>/dev/null || {
-              status=$?
-              IFS= read -r stage 2>/dev/null <input-stage || stage=selection
-              report_input_failure "$stage"
-              exit "$status"
-            }
-          if [[ $CYPAT_SCORE_FIXTURE == proftpd-ftps ]]; then
-            (python -I -B source/tools/round2/scoring/fetch-input debian12 candidate baseline-inputs \
-              --id candidate --debian-proftpd-baseline --stage-file baseline-input-stage \
-              >baseline-input.json 2>baseline-input.log) 2>/dev/null || {
-                status=$?
-                IFS= read -r stage 2>/dev/null <baseline-input-stage || stage=selection
-                report_input_failure "$stage"
-                exit "$status"
-              }
-          fi
+          python -I -B source/tools/round2/scoring/fetch-input "$CYPAT_SCORE_OS" "$phase" inputs --id "$CYPAT_SCORE_VARIANT" >input.json 2>input.log
       - name: Seed and score inside the Linux systemd container
         id: linux_score
         if: matrix.os == 'debian12' || matrix.os == 'mint'
@@ -168,11 +123,9 @@ jobs:
           if [[ $CYPAT_SCORE_OS == mint ]]; then
             # Keep complete diagnostics in the private report. Only literal,
             # bounded progress labels from the runner belong in public logs.
-            printf '%s\n' 'mint fixture phase runner-start'
             bash source/tools/round2/scoring/run-container.sh 2>&1 |
               tee fixture.log |
               awk '
-                /^mint fixture phase (image-build|image-base-identity|image-repository-keys|image-index-refresh|image-package-install|image-service-setup|container-start|input-staging|seed|seed-admission|seed-prerequisites|seed-service-readiness|seed-accounts|seed-accounts-alternate-(create|passwords|admin-login|user-login)|seed-named-account-group|seed-packages|seed-packages-(category-prerequisites|expanded-categories)|seed-services|seed-policy|seed-files|witness-seed|mint-peer-seed|before|apply|after)$/ ||
                 /^Mint Apply [0-9][0-9]?[0-9]?[0-9]?s module (temporary_permissions|apt_config|account_file_permissions|accounts|password_defaults|pwquality|pwhistory|passwords|faillock|mint_samba|mint_shell_startup|files|ssh|mint_persistence|display_manager|mint_base_audit|audit|firewall|sysctl|mint_unclaimed_setid|certificate_distrust|mint_prohibited_packages|package_integrity|openscap_remediation|mint_process_accounting|mint_system_activity|packages|linux_malware_scan)$/ ||
                 /^Mint Apply [0-9][0-9]?[0-9]?[0-9]?s inventory (archive comparison|installer comparison after (archive deadline|unavailable or deferred archives)|unexpected files|installer directory admission|archive permissions|installer file repair|archive content repair)$/ ||
                 /^Mint Apply [0-9][0-9]?[0-9]?[0-9]?s awaiting first admitted stage$/ ||
@@ -269,7 +222,7 @@ jobs:
           elif [[ $CYPAT_SCORE_FIXTURE == wireshark-paired && $SCORE_SOURCE_OUTCOME != success ]]; then
             printf '%s\n' '{"os":"mint","variant":"candidate","fixture":"wireshark-paired","status":"unverified","fixed":null,"total":null,"penalties":null,"items":[],"penalty_items":[]}' > "$root/score.json"
           elif [[ ( $CYPAT_SCORE_FIXTURE == vsftpd-default || $CYPAT_SCORE_FIXTURE == vsftpd-required ||
-                    $CYPAT_SCORE_FIXTURE == exim-* || $CYPAT_SCORE_FIXTURE == proftpd-ftps ) &&
+                    $CYPAT_SCORE_FIXTURE == exim-* ) &&
                   ${SCORE_SOURCE_OUTCOME:-} != success ]]; then
             printf '{"os":"debian12","variant":"candidate","fixture":"%s","status":"unverified","fixed":null,"total":null,"penalties":null,"items":[],"penalty_items":[]}\n' \
               "$CYPAT_SCORE_FIXTURE" > "$root/score.json"
@@ -291,9 +244,6 @@ jobs:
             case ${CYPAT_SCORE_DEBIAN_PROFTPD:-0} in
               1) options+=(--debian-proftpd) ;;
               runtime) options+=(--debian-proftpd-runtime) ;;
-              ftps) options+=(--debian-proftpd-ftps --debian-proftpd-ftps-outcome "${LINUX_SCORE_OUTCOME:-}"
-                --debian-proftpd-ftps-source-sha256 "$QUEUED_SOURCE_SHA256" --debian-proftpd-ftps-source-commit "$SOURCE_COMMIT"
-                --debian-proftpd-ftps-action-id "$GITHUB_RUN_ID" --debian-proftpd-ftps-run-attempt "$GITHUB_RUN_ATTEMPT") ;;
             esac
             case ${CYPAT_SCORE_DEBIAN_APT:-0} in
               1) options+=(--debian-apt) ;;
