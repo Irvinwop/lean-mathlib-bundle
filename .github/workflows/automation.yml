@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: One-click FreeBSD score with a malformed Desktop README round2-score-freebsd-malformed 20261208T203900Z-79675031f6b4
+run-name: One-click Mint score with a malformed Desktop README round2-score-mint-malformed 20261208T204002Z-142eb239333f
 on:
   push:
     branches: [automation]
@@ -20,11 +20,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{"os":"freebsd","variant":"candidate","runner":"ubuntu-24.04","seconds":420,"minutes":18,"fixture":"","artifact_key":"freebsd-candidate","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"server_user_rights":false,"freebsd_malformed":true,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
+        include: [{"os":"mint","variant":"candidate","runner":"ubuntu-22.04","seconds":3600,"minutes":85,"fixture":"","artifact_key":"mint-candidate","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":true,"debian_roster":false,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"server_user_rights":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: 'ff0b944526d85020910086f5356afea220aef543'
-      QUEUED_SOURCE_SHA256: '2022e58b8ad4165d6254d5900b64c16ccf981624843158c474c825e1b0b5659b'
+      SOURCE_COMMIT: '2f85549f5a3059172fb2ecac9b25db0b4b399663'
+      QUEUED_SOURCE_SHA256: '4eb8ccbc28b1bf92b2c6db24fb51b25ed36368880c8fccbb796588fa274bd142'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
