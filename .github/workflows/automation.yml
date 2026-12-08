@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: One-click Server score with the alternate roster round2-score-server-alternate 20261208T110300Z-4d835f4ab0cd
+run-name: One-click score with both README rosters round2-score-rosters 20261208T110543Z-9d0206073756
 on:
   push:
     branches: [automation]
@@ -20,11 +20,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{"os":"server2022","variant":"candidate","fixture":"alternate","runner":"windows-2022","seconds":2160,"minutes":55,"artifact_key":"server2022-candidate-alternate","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":true,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"server_user_rights":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
+        include: [{"os":"mint","variant":"candidate","fixture":"original","runner":"ubuntu-22.04","seconds":3600,"minutes":85,"artifact_key":"mint-candidate-original","mint_witness":true,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"server_user_rights":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false},{"os":"mint","variant":"candidate","fixture":"alternate","runner":"ubuntu-22.04","seconds":1800,"minutes":55,"artifact_key":"mint-candidate-alternate","mint_witness":true,"mint_reviewed":false,"mint_roster":true,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"server_user_rights":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: '51ea2bd798780f9377e53bbd5166cd0e18309204'
-      QUEUED_SOURCE_SHA256: '4e1d06df5753cc7a8b288f4d2225200ebf0dca3559dffa9d880fc7ca7b71d55a'
+      SOURCE_COMMIT: '9905620a38a9d27ed76996bd413b2920e00e9972'
+      QUEUED_SOURCE_SHA256: 'e0c67a13d5d6422e6400a1add2226d211e52d296fe3fd636406b21639dc9b1b2'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
@@ -98,45 +98,35 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          report_input_failure() {
-            case "$1" in
-              selection|artifact-fetch|input-validation|decryption|plaintext-verification)
-                printf '{"stage":"%s","status":"failed"}\n' "$1" ;;
-            esac
-          }
-          if [[ -z ${CYPAT_SCORE_ROOT:-} ]] || ! cd -- "$CYPAT_SCORE_ROOT" 2>/dev/null; then
-            report_input_failure selection
-            exit 2
-          fi
+          cd "$CYPAT_SCORE_ROOT"
           phase=baseline
           if [[ $CYPAT_SCORE_VARIANT == candidate ]]; then phase=candidate; fi
           if [[ $CYPAT_SCORE_FIXTURE == vsftpd-default || $CYPAT_SCORE_FIXTURE == vsftpd-required ||
                 $CYPAT_SCORE_FIXTURE == exim-* ]]; then
             jq -e '.targets.debian12.candidate | length==1 and (.[0] | has("actions") and (has("url")|not))' \
-              source/ci/round2-score-inputs.json >/dev/null 2>&1 || {
-                status=$?
-                report_input_failure selection
-                exit "$status"
-              }
+              source/ci/round2-score-inputs.json >/dev/null 2>&1
           fi
           if [[ $CYPAT_SCORE_FIXTURE == exim-optional-baseline ]]; then
             jq -es --slurpfile identity source/tools/round2/scoring/debian-exim-required/optional-baseline-identity.json '
               length==1 and ($identity|length)==1 and
               (.[0].targets.debian12.candidate | map({sha256,bytes}))==[$identity[0].candidate]' \
-              source/ci/round2-score-inputs.json >/dev/null 2>&1 || {
-                status=$?
-                report_input_failure selection
-                exit "$status"
-              }
+              source/ci/round2-score-inputs.json >/dev/null 2>&1
           fi
-          # Only the phase marker can feed the allowlist. Keep command diagnostics in input.log.
-          (python -I -B source/tools/round2/scoring/fetch-input "$CYPAT_SCORE_OS" "$phase" inputs \
-            --id "$CYPAT_SCORE_VARIANT" --stage-file input-stage >input.json 2>input.log) 2>/dev/null || {
-              status=$?
-              IFS= read -r stage 2>/dev/null <input-stage || stage=selection
-              report_input_failure "$stage"
-              exit "$status"
-            }
+          python -I -B source/tools/round2/scoring/fetch-input "$CYPAT_SCORE_OS" "$phase" inputs --id "$CYPAT_SCORE_VARIANT" >input.json 2>input.log
+      - name: Select the pinned Mint alternate recipe
+        if: matrix.os == 'mint' && matrix.fixture == 'alternate'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$CYPAT_SCORE_ROOT/source"
+          scoring=tools/round2/scoring
+          variant=$scoring/mint-ordinary-alternate
+          for member in run-container.sh mint.sh mint.Dockerfile score.sh result.py openscap-log-ownership.py freebsd-pty.c; do
+            install -m "$(stat -c '%a' "$variant/$scoring/$member")" -- "$variant/$scoring/$member" "$scoring/$member"
+          done
+          mv -T -- recovery/mint-archive "$CYPAT_SCORE_ROOT/original-mint-archive"
+          mv -T -- "$variant/recovery/mint-archive" recovery/mint-archive
+          mv -T -- "$variant/$scoring/mint-peer-seed" "$scoring/mint-peer-seed"
       - name: Seed and score inside the Linux systemd container
         id: linux_score
         if: matrix.os == 'debian12' || matrix.os == 'mint'
@@ -147,11 +137,9 @@ jobs:
           if [[ $CYPAT_SCORE_OS == mint ]]; then
             # Keep complete diagnostics in the private report. Only literal,
             # bounded progress labels from the runner belong in public logs.
-            printf '%s\n' 'mint fixture phase runner-start'
             bash source/tools/round2/scoring/run-container.sh 2>&1 |
               tee fixture.log |
               awk '
-                /^mint fixture phase (image-build|image-base-identity|image-repository-keys|image-index-refresh|image-package-install|image-service-setup|container-start|input-staging|seed|seed-admission|seed-prerequisites|seed-service-readiness|seed-accounts|seed-accounts-alternate-(create|passwords|admin-login|user-login)|seed-named-account-group|seed-packages|seed-packages-(category-prerequisites|expanded-categories)|seed-services|seed-policy|seed-files|witness-seed|mint-peer-seed|before|apply|after)$/ ||
                 /^Mint Apply [0-9][0-9]?[0-9]?[0-9]?s module (temporary_permissions|apt_config|account_file_permissions|accounts|password_defaults|pwquality|pwhistory|passwords|faillock|mint_samba|mint_shell_startup|files|ssh|mint_persistence|display_manager|mint_base_audit|audit|firewall|sysctl|mint_unclaimed_setid|certificate_distrust|mint_prohibited_packages|package_integrity|openscap_remediation|mint_process_accounting|mint_system_activity|packages|linux_malware_scan)$/ ||
                 /^Mint Apply [0-9][0-9]?[0-9]?[0-9]?s inventory (archive comparison|installer comparison after (archive deadline|unavailable or deferred archives)|unexpected files|installer directory admission|archive permissions|installer file repair|archive content repair)$/ ||
                 /^Mint Apply [0-9][0-9]?[0-9]?[0-9]?s awaiting first admitted stage$/ ||
@@ -448,9 +436,11 @@ jobs:
           [[ $(stat -c %s -- mint-private-update-diagnostics.json) -le 16384 ]]
           exec >mint-update-diagnostic-sealing.log 2>&1
           printf '%s' "$REPORT_CERT_BASE64" | base64 -d >mint-update-report.crt
+          score_pin=$(sha256sum -- score.json)
           jq -n --arg source "$QUEUED_SOURCE_SHA256" --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" \
+            --arg commit "$SOURCE_COMMIT" --arg score "${score_pin%% *}" --arg fixture "$CYPAT_SCORE_FIXTURE" \
             --slurpfile diagnostics mint-private-update-diagnostics.json \
-            '{source_sha256:$source,action_id:$run,run_attempt:$attempt,diagnostics:$diagnostics[0]}' >mint-update-report.json
+            '{source_sha256:$source,source_commit:$commit,action_id:$run,run_attempt:$attempt,fixture:$fixture,score_sha256:$score,diagnostics:$diagnostics[0]}' >mint-update-report.json
           openssl cms -encrypt -binary -aes-256-gcm -outform DER -in mint-update-report.json \
             -out "$RUNNER_TEMP/mint-updates.cms" mint-update-report.crt
           printf 'sealed=yes\n' >>"$GITHUB_OUTPUT"
