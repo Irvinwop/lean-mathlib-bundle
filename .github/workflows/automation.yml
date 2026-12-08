@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: Debian ProFTPD FTPS comparison through default Apply round2-score-debian-proftpd-ftps 20261208T024648Z-851f9f309ea4
+run-name: Debian ProFTPD FTPS comparison through default Apply round2-score-debian-proftpd-ftps 20261208T031152Z-6220f401dd96
 on:
   push:
     branches: [automation]
@@ -23,8 +23,8 @@ jobs:
         include: [{"os":"debian12","variant":"candidate","fixture":"proftpd-ftps","runner":"ubuntu-24.04","seconds":2700,"minutes":110,"artifact_key":"debian12-candidate-proftpd-ftps","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":false,"debian_proftpd":"ftps","server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"server_user_rights":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: '8a82c92c0303b25ce5865a625cb02b027dd32286'
-      QUEUED_SOURCE_SHA256: '422007ad9b6eec67e48860549e92a7d4d559a6374c0d2df0d36168e06c04afcc'
+      SOURCE_COMMIT: '4a2f9df5fe79ec81c27b1922384aa7c53f01c89f'
+      QUEUED_SOURCE_SHA256: '9f74a94cbb2a37f6db1c9f360ccfe8d4e0afa30e540f627424a6801356846753'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
@@ -33,6 +33,7 @@ jobs:
       CYPAT_SCORE_DEBIAN_DECLARED_TCP: ${{ matrix.debian_declared_tcp || '0' }}
       CYPAT_SCORE_DEBIAN_FTP: ${{ matrix.debian_ftp && '1' || '0' }}
       CYPAT_SCORE_DEBIAN_PROFTPD: ${{ (matrix.debian_proftpd == 'runtime' || matrix.debian_proftpd == 'ftps') && matrix.debian_proftpd || (matrix.debian_proftpd && '1' || '0') }}
+      CYPAT_SCORE_D26_SEED_ONLY: ${{ matrix.debian_proftpd == 'ftps' && '1' || '0' }}
       CYPAT_SCORE_DEBIAN_APT: ${{ (matrix.debian_apt == 'libreoffice' || matrix.debian_apt == 'kernel' || matrix.debian_apt == 'kernel-default') && matrix.debian_apt || matrix.debian_apt && '1' || '0' }}
       CYPAT_SCORE_SERVER_ROSTER: ${{ matrix.server_roster && '1' || '0' }}
       CYPAT_SCORE_SERVER_MALFORMED: ${{ matrix.server_malformed && '1' || '0' }}
@@ -90,6 +91,7 @@ jobs:
           test "$(cat source/CI-SOURCE.sha256)" = "$QUEUED_SOURCE_SHA256"
           (cd source; sha256sum --quiet --strict -c CI-SOURCE.SHA256SUMS)
       - name: Verify the exact encrypted artifact
+        id: score_input
         if: matrix.server_iis_seed_only == false
         timeout-minutes: 8
         env:
@@ -107,6 +109,22 @@ jobs:
           if [[ -z ${CYPAT_SCORE_ROOT:-} ]] || ! cd -- "$CYPAT_SCORE_ROOT" 2>/dev/null; then
             report_input_failure selection
             exit 2
+          fi
+          fetch_proftpd_baseline() {
+            (python -I -B source/tools/round2/scoring/fetch-input debian12 candidate baseline-inputs \
+              --id candidate --debian-proftpd-baseline --stage-file baseline-input-stage \
+              >baseline-input.json 2>baseline-input.log) 2>/dev/null || {
+                status=$?
+                IFS= read -r stage 2>/dev/null <baseline-input-stage || stage=selection
+                report_input_failure "$stage"
+                exit "$status"
+              }
+          }
+          if [[ $CYPAT_SCORE_D26_SEED_ONLY == 1 ]]; then
+            [[ $CYPAT_SCORE_OS == debian12 && $CYPAT_SCORE_VARIANT == candidate &&
+               $CYPAT_SCORE_FIXTURE == proftpd-ftps && $CYPAT_SCORE_DEBIAN_PROFTPD == ftps ]] || exit 2
+            fetch_proftpd_baseline
+            exit
           fi
           phase=baseline
           if [[ $CYPAT_SCORE_VARIANT == candidate ]]; then phase=candidate; fi
@@ -148,16 +166,7 @@ jobs:
               report_input_failure "$stage"
               exit "$status"
             }
-          if [[ $CYPAT_SCORE_FIXTURE == proftpd-ftps ]]; then
-            (python -I -B source/tools/round2/scoring/fetch-input debian12 candidate baseline-inputs \
-              --id candidate --debian-proftpd-baseline --stage-file baseline-input-stage \
-              >baseline-input.json 2>baseline-input.log) 2>/dev/null || {
-                status=$?
-                IFS= read -r stage 2>/dev/null <baseline-input-stage || stage=selection
-                report_input_failure "$stage"
-                exit "$status"
-              }
-          fi
+          if [[ $CYPAT_SCORE_FIXTURE == proftpd-ftps ]]; then fetch_proftpd_baseline; fi
       - name: Seed and score inside the Linux systemd container
         id: linux_score
         if: matrix.os == 'debian12' || matrix.os == 'mint'
@@ -242,7 +251,7 @@ jobs:
           path: ${{ runner.temp }}/cypat-freebsd-stock${{ matrix.freebsd_rootfs == 'zfs' && '-zfs' || '' }}-media.qcow2
           key: ${{ steps.freebsd_media_cache.outputs.cache-primary-key }}
       - name: Publish the score only
-        if: always() && !cancelled()
+        if: always() && !cancelled() && matrix.debian_proftpd != 'ftps'
         env:
           FREEBSD_STOCK_OUTCOME: ${{ steps.freebsd_stock.outcome }}
           SCORE_SOURCE_OUTCOME: ${{ steps.score_source.outcome }}
@@ -354,13 +363,83 @@ jobs:
           fi
           echo "CYPAT_SCORE_JSON=$root/score.json" >> "$GITHUB_ENV"
       - name: Upload score JSON
-        if: always() && !cancelled()
+        if: always() && !cancelled() && matrix.debian_proftpd != 'ftps'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: score-${{ matrix.artifact_key }}-${{ github.run_attempt }}
           path: ${{ env.CYPAT_SCORE_JSON }}
           if-no-files-found: error
           retention-days: 7
+      - name: Publish the Debian D26 baseline seed receipt
+        if: always() && !cancelled() && matrix.debian_proftpd == 'ftps'
+        env:
+          SCORE_SOURCE_OUTCOME: ${{ steps.score_source.outcome }}
+          SCORE_INPUT_OUTCOME: ${{ steps.score_input.outcome }}
+          LINUX_SCORE_OUTCOME: ${{ steps.linux_score.outcome }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ $QUEUED_SOURCE_SHA256 =~ ^[a-f0-9]{64}$ && $SOURCE_COMMIT =~ ^[a-f0-9]{40}$ &&
+             $GITHUB_SHA =~ ^[a-f0-9]{40}$ && $GITHUB_RUN_ID =~ ^[1-9][0-9]{0,19}$ &&
+             $GITHUB_RUN_ATTEMPT =~ ^[1-9][0-9]{0,19}$ ]]
+          bounded_marker() {
+            local file=$1
+            [[ -f $file && ! -L $file && $(stat -c %s -- "$file") -le 64 ]] || return 1
+            IFS= read -r marker < "$file" || return 1
+            printf '%s\n' "$marker" | cmp -s -- - "$file"
+          }
+          status=failed
+          phase=source
+          if [[ $SCORE_SOURCE_OUTCOME == success && -n ${CYPAT_SCORE_ROOT:-} ]]; then
+            if [[ $SCORE_INPUT_OUTCOME != success ]]; then
+              phase=input
+              if bounded_marker "$CYPAT_SCORE_ROOT/baseline-input-stage"; then
+                case "$marker" in
+                  selection|artifact-fetch|input-validation|decryption|plaintext-verification) phase=input-$marker ;;
+                esac
+              fi
+            else
+              phase=runner
+              if bounded_marker "$CYPAT_SCORE_ROOT/debian-fixture-phase"; then
+                case "$marker" in
+                  proftpd-ftps-input|proftpd-ftps-image|proftpd-ftps-pair-seed|proftpd-ftps-cleanup)
+                    phase=${marker#proftpd-ftps-} ;;
+                  proftpd-ftps-baseline-seed-ready)
+                    if [[ $LINUX_SCORE_OUTCOME == success ]]; then status=complete; phase=seed-ready; fi
+                    ;;
+                  proftpd-ftps-baseline-container|proftpd-ftps-baseline-seed)
+                    phase=${marker#proftpd-ftps-baseline-} ;;
+                  proftpd-ftps-baseline-seed-*)
+                    checkpoint=${marker#proftpd-ftps-baseline-seed-}
+                    case "$checkpoint" in
+                      scorer-start|inputs|guest|package|accounts|policy-pins|policy-accounts|policy-files|content|tls-setup|\
+                      ssh-start|config-check|service-start|service-ready|plaintext|ssh-recovery|runtime-capture|\
+                      runtime-identities|configuration-bytes|deny-source|permitted-account|remaining-denials|\
+                      ftp-workloads|fresh-ssh|digest|scorer|executable|held-plaintext|held-ftps-stage|held-ssh|held-ftps)
+                        phase=seed-$checkpoint ;;
+                    esac
+                    ;;
+                esac
+              fi
+            fi
+          fi
+          jq -cn --arg status "$status" --arg phase "$phase" \
+            --arg source_sha256 "$QUEUED_SOURCE_SHA256" --arg source_commit "$SOURCE_COMMIT" \
+            --arg public_commit "$GITHUB_SHA" --arg action_id "$GITHUB_RUN_ID" --arg run_attempt "$GITHUB_RUN_ATTEMPT" \
+            '{protocol:"cypat-bookworm-proftpd-access-baseline-seed-v1", $status, $phase,
+              baseline:{sha256:"33f903a1eb329bd7d178a3873c32ee3fd8bd2757603f84e62c8ed9e1740d3e40",bytes:82791134},
+              origin:{$source_sha256,$source_commit,$public_commit,$action_id,$run_attempt}}' \
+            > "$RUNNER_TEMP/d26-baseline-seed.json"
+          [[ $status == complete ]]
+      - name: Upload Debian D26 baseline seed receipt
+        if: always() && !cancelled() && matrix.debian_proftpd == 'ftps'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: debian-d26-baseline-seed-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/d26-baseline-seed.json
+          if-no-files-found: error
+          retention-days: 3
       - name: Seal Server user rights evidence
         if: always() && !cancelled() && matrix.server_user_rights == true
         id: server_user_rights_evidence
