@@ -1,5 +1,5 @@
 name: Easy-point scoring
-run-name: One-click score with both README rosters round2-score-rosters 20261211T103959Z-336ac61ecb75
+run-name: FreeBSD stock fixture (original) round2-score 20261211T104722Z-75884099ab8a
 on:
   push:
     branches: [automation]
@@ -20,11 +20,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{"os":"server2022","variant":"candidate","fixture":"original","runner":"windows-2022","seconds":2160,"minutes":55,"artifact_key":"server2022-candidate-original","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"server_user_rights":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false},{"os":"server2022","variant":"candidate","fixture":"alternate","runner":"windows-2022","seconds":2160,"minutes":55,"artifact_key":"server2022-candidate-alternate","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":true,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"server_user_rights":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
+        include: [{"os":"freebsd","variant":"candidate","fixture":"original","runner":"ubuntu-24.04","seconds":720,"minutes":27,"artifact_key":"freebsd-candidate-original","mint_witness":false,"mint_reviewed":false,"mint_roster":false,"mint_malformed":false,"debian_roster":false,"debian_malformed":false,"debian_declared_tcp":"0","debian_ftp":false,"debian_apt":false,"debian_proftpd":false,"server_roster":false,"server_iis_seed_only":false,"server_malformed":false,"server_readme_groups":false,"server_user_rights":false,"freebsd_malformed":false,"freebsd_rootfs":"","freebsd_catalog":"","freebsd_quarantine":false,"freebsd_roster":false,"freebsd_filesystems":false}]
     environment: private-fixtures
     env:
-      SOURCE_COMMIT: '90b75847d2383be14276eed248251de646bef538'
-      QUEUED_SOURCE_SHA256: '5bbba65bf82aad9291bdf3df59e70d63f03af611ba055a4d8b87680df12b335d'
+      SOURCE_COMMIT: '8b1bc95af9a0628a5658a5930a519f7237ad9481'
+      QUEUED_SOURCE_SHA256: 'fab33e9fa68389c71a659966f75c8f5031260d7439f56c91b1b663cc5951e102'
       CYPAT_SCORE_OS: ${{ matrix.os }}
       CYPAT_SCORE_VARIANT: ${{ matrix.variant }}
       CYPAT_SCORE_SECONDS: ${{ matrix.seconds }}
@@ -46,7 +46,6 @@ jobs:
       CYPAT_SCORE_MINT_ROSTER: ${{ matrix.mint_roster && '1' || '0' }}
       CYPAT_SCORE_MINT_MALFORMED: ${{ matrix.mint_malformed && '1' || '0' }}
       CYPAT_SCORE_MINT_REVIEWED: ${{ matrix.mint_reviewed && '1' || '0' }}
-      CYPAT_SCORE_MINT_TRANSMISSION: ${{ matrix.mint_transmission && '1' || '0' }}
       CYPAT_SCORE_FREEBSD_QUARANTINE: ${{ (matrix.freebsd_quarantine == 'conffiles' || matrix.freebsd_quarantine == 'conffile-metadata' || matrix.freebsd_quarantine == 'acl-observation') && matrix.freebsd_quarantine || (matrix.freebsd_quarantine && '1' || '0') }}
       CYPAT_SCORE_FREEBSD_ROSTER: ${{ matrix.freebsd_roster && '1' || '0' }}
       CYPAT_SCORE_FREEBSD_MALFORMED: ${{ matrix.freebsd_malformed && '1' || '0' }}
@@ -152,7 +151,7 @@ jobs:
             bash source/tools/round2/scoring/run-container.sh 2>&1 |
               tee fixture.log |
               awk '
-                /^mint fixture phase (image-build|image-base-identity|image-repository-keys|image-index-refresh|image-package-install|image-cracklib-dictionary|image-service-setup|container-start|input-staging|seed|seed-admission|seed-prerequisites|seed-service-readiness|seed-accounts|seed-accounts-alternate-(create|passwords|admin-login|user-login)|seed-named-account-group|seed-packages|seed-packages-(category-prerequisites|expanded-categories)|seed-mint-transmission-stock|seed-services|seed-policy|seed-files|witness-seed|mint-peer-seed|before|apply|after)$/ ||
+                /^mint fixture phase (image-build|image-base-identity|image-repository-keys|image-index-refresh|image-package-install|image-service-setup|container-start|input-staging|seed|seed-admission|seed-prerequisites|seed-service-readiness|seed-accounts|seed-accounts-alternate-(create|passwords|admin-login|user-login)|seed-named-account-group|seed-packages|seed-packages-(category-prerequisites|expanded-categories)|seed-services|seed-policy|seed-files|witness-seed|mint-peer-seed|before|apply|after)$/ ||
                 /^Mint Apply [0-9][0-9]?[0-9]?[0-9]?s module (temporary_permissions|apt_config|account_file_permissions|accounts|password_defaults|pwquality|pwhistory|passwords|faillock|mint_samba|mint_shell_startup|files|ssh|mint_persistence|display_manager|mint_base_audit|audit|firewall|sysctl|mint_unclaimed_setid|certificate_distrust|mint_prohibited_packages|package_integrity|openscap_remediation|mint_process_accounting|mint_system_activity|packages|linux_malware_scan)$/ ||
                 /^Mint Apply [0-9][0-9]?[0-9]?[0-9]?s inventory (archive comparison|installer comparison after (archive deadline|unavailable or deferred archives)|unexpected files|installer directory admission|archive permissions|installer file repair|archive content repair)$/ ||
                 /^Mint Apply [0-9][0-9]?[0-9]?[0-9]?s awaiting first admitted stage$/ ||
